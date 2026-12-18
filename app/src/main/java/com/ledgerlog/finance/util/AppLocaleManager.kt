@@ -40,9 +40,15 @@ object AppLocaleManager {
     }
 
     fun isLatvianActive(context: Context): Boolean {
-        val locales = context.resources.configuration.locales
-        val lang = if (!locales.isEmpty) locales[0].language else Locale.getDefault().language
-        return lang.equals("lv", ignoreCase = true)
+        return when (getCurrentLanguage(context)) {
+            AppLanguage.LATVIAN -> true
+            AppLanguage.ENGLISH -> false
+            AppLanguage.SYSTEM -> {
+                val locales = context.resources.configuration.locales
+                val lang = if (!locales.isEmpty) locales[0].language else Locale.getDefault().language
+                lang.equals("lv", ignoreCase = true)
+            }
+        }
     }
 
     fun getCurrentLanguage(context: Context): AppLanguage {

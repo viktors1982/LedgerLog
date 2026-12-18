@@ -122,6 +122,7 @@
     <string name="ledger_field_date">Date (YYYY-MM-DD)</string>
     <string name="ledger_field_notes">Reference / Notes</string>
     <string name="ledger_need_account">Create at least one account first.</string>
+    <string name="ledger_transfer_need_two_accounts">Transfers require two distinct accounts.</string>
     <string name="ledger_invalid_amount">Enter a valid positive amount.</string>
     <string name="ledger_tx_saved">Transaction recorded</string>
     <string name="ledger_tx_deleted">Transaction deleted</string>
@@ -131,7 +132,11 @@
     <string name="account_name_label">Account Name</string>
     <string name="account_institution_label">Bank / Institution (optional)</string>
     <string name="account_iban_label">IBAN (optional, for auto-import match)</string>
-    <string name="account_initial_balance_label">Opening Balance (negative for loans/debt)</string>
+    <string name="account_initial_balance_label">Opening Balance</string>
+    <string name="account_is_liability_toggle">Debt / Liability balance (−)</string>
+    <string name="account_delete_confirm_title">Delete Account?</string>
+    <string name="account_delete_confirm_body">Deletes \"%1$s\" and its recorded transactions from this device.</string>
+    <string name="account_deleted">Account deleted</string>
     <string name="account_saved">Account added</string>
     <string name="budget_dialog_title">Monthly Envelope Budget</string>
     <string name="budget_limit_label">Monthly limit (0 = no limit)</string>
@@ -160,12 +165,13 @@
     <string name="import_nothing_parsed">No valid transactions recognized in input.</string>
     <string name="import_sepa_section">EPC SEPA QR Payment Decoder</string>
     <string name="import_sepa_desc">Paste an European Payments Council QR payload (BCD\\n002\\n…) to pre-fill a SEPA expense or bill instantly.</string>
-    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV80HABA0551012345678\nEUR64.50\n\n\nElectricity bill</string>
+    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV48HABA0551000012345\nEUR64.50\n\n\nElectricity bill</string>
     <string name="import_sepa_decode">Decode SEPA QR</string>
     <string name="import_sepa_sample">Load Sample QR</string>
     <string name="import_sepa_invalid">Not a valid EPC SEPA QR (BCD 001/002 SCT) payload.</string>
     <string name="import_sepa_iban_valid">IBAN MOD-97 Valid</string>
     <string name="import_sepa_iban_invalid">IBAN Checksum Warning</string>
+    <string name="import_sepa_enter_amount">Enter Amount (%1$s)</string>
     <string name="import_sepa_log_expense">1-Tap Log Expense</string>
     <string name="import_sepa_logged">SEPA QR payment recorded</string>
     <string name="import_test_dialog_title">Test Local Push Parser</string>
@@ -258,7 +264,7 @@
     <string name="vault_lang_label">Language</string>
     <string name="vault_loghub_check">Check Updates via LogHub</string>
     <string name="vault_loghub_missing">LogHub app is not installed on this device.</string>
-    <string name="vault_version_footer">LedgerLog v1.0.0 · Log Suite App #8 · 0 INTERNET</string>
+    <string name="vault_version_footer">LedgerLog v%1$s (%2$s) · Log Suite App #8 · 0 INTERNET</string>
 
     <!-- Audit Check Labels -->
     <string name="audit_zero_internet">Manifest &amp; Runtime: 0 INTERNET</string>

@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ledgerlog.finance.BuildConfig
 import com.ledgerlog.finance.LedgerLogContainer
 import com.ledgerlog.finance.R
 import com.ledgerlog.finance.data.local.FxRateEntity
@@ -332,15 +333,16 @@ fun VaultSettingsScreen(
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {
-                                        val doc = withContext(Dispatchers.IO) {
+                                        val file = withContext(Dispatchers.IO) {
                                             val snap = container.repository.createBackupSnapshot()
-                                            LedgerVaultCrypto.exportTransactionsCsv(
+                                            val doc = LedgerVaultCrypto.exportTransactionsCsv(
                                                 transactions = snap.transactions,
                                                 accountsById = snap.accounts.associateBy { it.id },
                                                 categoriesById = snap.categories.associateBy { it.id }
                                             )
+                                            writeExportDocumentFile(context, doc)
                                         }
-                                        shareExportDocument(context, doc)
+                                        shareFile(context, file, "text/csv")
                                     }
                                 },
                                 modifier = Modifier.weight(1f)
@@ -381,7 +383,10 @@ fun VaultSettingsScreen(
                                                 ov, subs, tax, fire, masked = settings.privacyMaskEnabled
                                             )
                                         }
-                                        shareExportDocument(context, doc)
+                                        val file = withContext(Dispatchers.IO) {
+                                            writeExportDocumentFile(context, doc)
+                                        }
+                                        shareFile(context, file, doc.mimeType)
                                     }
                                 },
                                 modifier = Modifier.weight(1f)
@@ -541,6 +546,7 @@ fun VaultSettingsScreen(
                                 onClick = {
                                     currentLanguage = lang
                                     AppLocaleManager.setLanguage(context, lang)
+                                    scope.launch { container.repository.refreshWidget() }
                                 },
                                 label = { Text(stringResource(lang.labelRes()), fontSize = 11.sp) }
                             )
@@ -573,7 +579,11 @@ fun VaultSettingsScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = stringResource(R.string.vault_version_footer),
+                        text = stringResource(
+                            R.string.vault_version_footer,
+                            BuildConfig.VERSION_NAME,
+                            BuildConfig.APPLICATION_ID
+                        ),
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -611,8 +621,11 @@ fun VaultSettingsScreen(
                         val json = LedgerVaultCrypto.serializeBackupJson(snap)
                         LedgerVaultCrypto.encryptVault(json, pass.toCharArray())
                     }
+                    val file = withContext(Dispatchers.IO) {
+                        writeExportDocumentFile(context, doc)
+                    }
                     container.settingsRepository.recordVaultExport()
-                    shareExportDocument(context, doc)
+                    shareFile(context, file, doc.mimeType)
                 }
             }
         )
@@ -836,11 +849,11 @@ private fun PassphraseDialog(
     )
 }
 
-private fun shareExportDocument(context: Context, doc: ExportDocument) {
+private fun writeExportDocumentFile(context: Context, doc: ExportDocument): File {
     val dir = File(context.cacheDir, "exports").apply { mkdirs() }
     val file = File(dir, doc.fileName)
     file.writeText(doc.content, StandardCharsets.UTF_8)
-    shareFile(context, file, doc.mimeType)
+    return file
 }
 
 private fun shareFile(context: Context, file: File, mimeType: String) {

@@ -122,6 +122,7 @@
     <string name="ledger_field_date">Datums (GGGG-MM-DD)</string>
     <string name="ledger_field_notes">Maksājuma mērķis / Piezīmes</string>
     <string name="ledger_need_account">Vispirms izveidojiet vismaz vienu kontu.</string>
+    <string name="ledger_transfer_need_two_accounts">Pārskaitījumam nepieciešami divi atšķirīgi konti.</string>
     <string name="ledger_invalid_amount">Ievadiet derīgu pozitīvu summu.</string>
     <string name="ledger_tx_saved">Darījums saglabāts</string>
     <string name="ledger_tx_deleted">Darījums dzēsts</string>
@@ -131,7 +132,11 @@
     <string name="account_name_label">Konta nosaukums</string>
     <string name="account_institution_label">Banka / Iestāde (neobligāti)</string>
     <string name="account_iban_label">IBAN (neobligāti, auto-sasaistei)</string>
-    <string name="account_initial_balance_label">Sākuma atlikums (negatīvs kredītiem)</string>
+    <string name="account_initial_balance_label">Sākuma atlikums</string>
+    <string name="account_is_liability_toggle">Parāds / Saistības (−)</string>
+    <string name="account_delete_confirm_title">Dzēst kontu?</string>
+    <string name="account_delete_confirm_body">Tiks dzēsts konts \"%1$s\" un tā darījumi šajā ierīcē.</string>
+    <string name="account_deleted">Konts dzēsts</string>
     <string name="account_saved">Konts pievienots</string>
     <string name="budget_dialog_title">Mēneša aploksnes budžets</string>
     <string name="budget_limit_label">Mēneša limits (0 = bez limita)</string>
@@ -160,12 +165,13 @@
     <string name="import_nothing_parsed">Ievadē netika atpazīts neviens derīgs darījums.</string>
     <string name="import_sepa_section">EPC SEPA QR maksājumu dekoders</string>
     <string name="import_sepa_desc">Ielīmējiet EPC SEPA QR tekstu (BCD\\n002\\n…), lai acumirklī aizpildītu rēķinu vai izdevumu.</string>
-    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV80HABA0551012345678\nEUR64.50\n\n\nElektrības rēķins</string>
+    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV48HABA0551000012345\nEUR64.50\n\n\nElektrības rēķins</string>
     <string name="import_sepa_decode">Dekodēt SEPA QR</string>
     <string name="import_sepa_sample">Parauga QR</string>
     <string name="import_sepa_invalid">Nederīgs EPC SEPA QR (BCD 001/002 SCT) teksts.</string>
     <string name="import_sepa_iban_valid">IBAN MOD-97 derīgs</string>
     <string name="import_sepa_iban_invalid">IBAN kontrolsummas brīdinājums</string>
+    <string name="import_sepa_enter_amount">Ievadiet summu (%1$s)</string>
     <string name="import_sepa_log_expense">1 klikšķa izdevums</string>
     <string name="import_sepa_logged">SEPA QR maksājums pievienots</string>
     <string name="import_test_dialog_title">Testēt lokālo paziņojumu parseri</string>
@@ -258,7 +264,7 @@
     <string name="vault_lang_label">Valoda</string>
     <string name="vault_loghub_check">Pārbaudīt atjauninājumus caur LogHub</string>
     <string name="vault_loghub_missing">Lietotne LogHub nav instalēta šajā ierīcē.</string>
-    <string name="vault_version_footer">LedgerLog v1.0.0 · Log Suite lietotne #8 · 0 INTERNET</string>
+    <string name="vault_version_footer">LedgerLog v%1$s (%2$s) · Log Suite lietotne #8 · 0 INTERNET</string>
 
     <!-- Audit Check Labels -->
     <string name="audit_zero_internet">Manifests un izpilde: 0 INTERNET</string>

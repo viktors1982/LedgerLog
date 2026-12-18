@@ -91,6 +91,7 @@ object SubscriptionBloodhoundEngine {
             .filter { it.type == TransactionType.EXPENSE && it.amountMinor > 0L }
             .mapNotNull { tx ->
                 val d = runCatching { LocalDate.parse(tx.dateIso) }.getOrNull() ?: return@mapNotNull null
+                if (d.isAfter(today)) return@mapNotNull null
                 Triple(normalizeMerchantKey(tx.merchant), d, tx)
             }
             .filter { it.first.isNotBlank() }
@@ -278,7 +279,9 @@ object SubscriptionBloodhoundEngine {
         val priorMax = priorAmounts.max()
         val priorSpread = (priorMax - priorMin).toDouble() / priorAvgBase.toDouble()
         val latestRatio = latestBase.toDouble() / priorAvgBase.toDouble()
-        // Baseline varies by <= 35% (allows seasonal electricity bill like Latvenergo) and latest is within 0.5..2.0x (detects price creep!)
+        // Very tight prior baseline (<= 25% spread, e.g. fixed SaaS/streaming promo) -> allow up to 3.0x jump to catch post-promo hikes!
+        if (priorSpread <= 0.25) return latestRatio in 0.50..3.00
+        // Moderate baseline (<= 35% spread, e.g. seasonal electricity like Latvenergo) -> allow 0.5..2.0x
         return priorSpread <= 0.35 && latestRatio in 0.50..2.00
     }
 

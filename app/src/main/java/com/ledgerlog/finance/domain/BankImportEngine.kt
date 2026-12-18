@@ -239,9 +239,9 @@ object BankImportEngine {
                 i = end + 3
                 continue
             }
-            // DOCTYPE / entity declarations skipped safely (XXE-proof by construction)
+            // DOCTYPE / entity declarations skipped safely (XXE-proof by construction, handles nested [ <!ENTITY ...> ] subsets)
             if (xml.startsWith("<!", lt)) {
-                val end = xml.indexOf('>', lt + 2)
+                val end = findDoctypeOrDeclEnd(xml, lt + 2)
                 if (end < 0) break
                 i = end + 1
                 continue
@@ -253,9 +253,11 @@ object BankImportEngine {
                 if (gt < 0) break
                 val rawTag = xml.substring(lt + 2, gt).trim()
                 val local = rawTag.substringAfter(':', rawTag)
-                while (stack.size > 1) {
-                    val popped = stack.removeLast()
-                    if (popped.localName.equals(local, ignoreCase = true)) break
+                val matchIdx = stack.indexOfLast { it.localName.equals(local, ignoreCase = true) }
+                if (matchIdx > 0) {
+                    while (stack.size > matchIdx) {
+                        stack.removeLast()
+                    }
                 }
                 i = gt + 1
                 continue
@@ -282,6 +284,24 @@ object BankImportEngine {
             i = gt + 1
         }
         return root.children.firstOrNull()
+    }
+
+    private fun findDoctypeOrDeclEnd(xml: String, start: Int): Int {
+        var inSingle = false
+        var inDouble = false
+        var bracketDepth = 0
+        var i = start
+        while (i < xml.length) {
+            when (xml[i]) {
+                '\'' -> if (!inDouble) inSingle = !inSingle
+                '"' -> if (!inSingle) inDouble = !inDouble
+                '[' -> if (!inSingle && !inDouble) bracketDepth++
+                ']' -> if (!inSingle && !inDouble && bracketDepth > 0) bracketDepth--
+                '>' -> if (!inSingle && !inDouble && bracketDepth == 0) return i
+            }
+            i++
+        }
+        return -1
     }
 
     private fun findTagEnd(xml: String, start: Int): Int {
@@ -311,30 +331,62 @@ object BankImportEngine {
         return map
     }
 
+    private val xmlEntityRegex = Regex("""&(#x[0-9A-Fa-f]+|#\d+|amp|lt|gt|quot|apos);""")
+
     private fun unescapeXmlEntities(s: String): String {
         if (!s.contains('&')) return s
-        return s
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&apos;", "'")
-            .replace(Regex("&#(\\d+);")) { m ->
-                m.groupValues[1].toIntOrNull()?.toChar()?.toString() ?: m.value
+        // Single-pass unescape so "&amp;lt;" strictly becomes "&lt;", never "<"
+        return xmlEntityRegex.replace(s) { m ->
+            val token = m.groupValues[1]
+            when {
+                token == "amp" -> "&"
+                token == "lt" -> "<"
+                token == "gt" -> ">"
+                token == "quot" -> "\""
+                token == "apos" -> "'"
+                token.startsWith("#x", ignoreCase = true) -> {
+                    token.substring(2).toIntOrNull(16)?.let { cp ->
+                        if (Character.isValidCodePoint(cp)) String(Character.toChars(cp)) else null
+                    } ?: m.value
+                }
+                token.startsWith("#") -> {
+                    token.substring(1).toIntOrNull()?.let { cp ->
+                        if (Character.isValidCodePoint(cp)) String(Character.toChars(cp)) else null
+                    } ?: m.value
+                }
+                else -> m.value
             }
-            .replace(Regex("&#x([0-9A-Fa-f]+);")) { m ->
-                m.groupValues[1].toIntOrNull(16)?.toChar()?.toString() ?: m.value
-            }
+        }
+    }
+
+    private fun nextStatementDedupHash(
+        seenCounts: MutableMap<String, Int>,
+        dateIso: String,
+        type: TransactionType,
+        amountMinor: Long,
+        currency: String,
+        counterparty: String,
+        reference: String
+    ): String {
+        val baseKey = "$dateIso|${type.name}|${abs(amountMinor)}|${currency.trim().uppercase(Locale.ROOT)}|${normalizeForHash(counterparty)}|${normalizeForHash(reference)}"
+        val occurrence = (seenCounts[baseKey] ?: 0) + 1
+        seenCounts[baseKey] = occurrence
+        val effectiveRef = if (occurrence == 1) reference else "$reference #$occurrence"
+        return computeDedupHash(dateIso, type, amountMinor, currency, counterparty, effectiveRef)
     }
 
     fun parseCamt053(xml: String): BankImportResult {
         val doc = parseXmlTree(xml.removePrefix("\uFEFF"))
             ?: return BankImportResult(StatementFormat.CAMT053_XML, "", emptyList(), warnings = listOf("Invalid XML"))
 
-        val stmt = doc.findAnyDescendant("Stmt") ?: doc
-        val stmtIban = stmt.findDescendant("Acct", "Id", "IBAN")?.trimmedText().orEmpty()
-        val entries = stmt.allDescendants("Ntry")
+        // Support multi-<Stmt> CAMT.053 files (standard for Swedbank/SEB multi-day statement exports)
+        val statements = doc.allDescendants("Stmt").ifEmpty { listOf(doc) }
+        val stmtIban = statements
+            .firstNotNullOfOrNull { s -> s.findDescendant("Acct", "Id", "IBAN")?.trimmedText()?.ifBlank { null } }
+            .orEmpty()
+        val entries = statements.flatMap { it.allDescendants("Ntry") }
         val results = mutableListOf<ParsedBankTransaction>()
+        val seenCounts = HashMap<String, Int>()
         var skipped = 0
 
         for (ntry in entries) {
@@ -354,18 +406,43 @@ object BankImportEngine {
             val ntryRef = ntry.firstChild("AcctSvcrRef")?.trimmedText()
                 ?.ifBlank { null }
                 ?: ntry.firstChild("NtryRef")?.trimmedText().orEmpty()
+            val addtlNtryInf = ntry.firstChild("AddtlNtryInf")?.trimmedText().orEmpty()
 
             val txDtlsList = ntry.allDescendants("TxDtls")
-            if (txDtlsList.size > 1 && txDtlsList.any { it.firstChild("Amt") != null || it.findDescendant("AmtDtls", "TxAmt", "Amt") != null }) {
+            if (txDtlsList.size > 1 && txDtlsList.any {
+                    it.firstChild("Amt") != null ||
+                        it.findDescendant("AmtDtls", "TxAmt", "Amt") != null ||
+                        it.findDescendant("AmtDtls", "CntrValAmt", "Amt") != null
+                }
+            ) {
                 // Batch entry with multiple sub-transactions
                 for (tx in txDtlsList) {
-                    val txAmtNode = tx.firstChild("Amt") ?: tx.findDescendant("AmtDtls", "TxAmt", "Amt") ?: ntryAmtNode
-                    val parsed = buildCamtTx(txAmtNode, tx.firstChild("CdtDbtInd")?.trimmedText() ?: ntryCdtDbt, dateIso, tx, ntryRef)
+                    val txAmtNode = tx.firstChild("Amt")
+                        ?: tx.findDescendant("AmtDtls", "TxAmt", "Amt")
+                        ?: tx.findDescendant("AmtDtls", "CntrValAmt", "Amt")
+                        ?: ntryAmtNode
+                    val parsed = buildCamtTx(
+                        amtNode = txAmtNode,
+                        cdtDbtInd = tx.firstChild("CdtDbtInd")?.trimmedText() ?: ntryCdtDbt,
+                        dateIso = dateIso,
+                        txDtls = tx,
+                        archiveRef = ntryRef,
+                        addtlNtryInf = addtlNtryInf,
+                        seenCounts = seenCounts
+                    )
                     if (parsed != null) results.add(parsed) else skipped++
                 }
             } else {
                 val tx = txDtlsList.firstOrNull()
-                val parsed = buildCamtTx(ntryAmtNode, ntryCdtDbt, dateIso, tx, ntryRef)
+                val parsed = buildCamtTx(
+                    amtNode = ntryAmtNode,
+                    cdtDbtInd = ntryCdtDbt,
+                    dateIso = dateIso,
+                    txDtls = tx,
+                    archiveRef = ntryRef,
+                    addtlNtryInf = addtlNtryInf,
+                    seenCounts = seenCounts
+                )
                 if (parsed != null) results.add(parsed) else skipped++
             }
         }
@@ -383,7 +460,9 @@ object BankImportEngine {
         cdtDbtInd: String,
         dateIso: String,
         txDtls: XmlNode?,
-        fallbackRef: String
+        archiveRef: String,
+        addtlNtryInf: String,
+        seenCounts: MutableMap<String, Int>
     ): ParsedBankTransaction? {
         val rawAmt = amtNode?.trimmedText().orEmpty()
         val parsedMinor = LedgerEngine.parseMajorToMinor(rawAmt) ?: return null
@@ -421,16 +500,26 @@ object BankImportEngine {
             ?.filter { it.isNotBlank() }
             .orEmpty()
         val strdRef = txDtls?.findDescendant("RmtInf", "Strd", "CdtrRefInf", "Ref")?.trimmedText().orEmpty()
-        val endToEnd = txDtls?.findDescendant("Refs", "EndToEndId")?.trimmedText()
-            ?.takeUnless { it.equals("NOTPROVIDED", ignoreCase = true) }
-            .orEmpty()
+        val txRefId = txDtls?.findDescendant("Refs", "AcctSvcrRef")?.trimmedText()?.ifBlank { null }
+            ?: txDtls?.findDescendant("Refs", "TxId")?.trimmedText()?.takeUnless { it.equals("NOTPROVIDED", ignoreCase = true) }?.ifBlank { null }
+            ?: archiveRef.ifBlank { null }
+            ?: txDtls?.findDescendant("Refs", "EndToEndId")?.trimmedText()?.takeUnless { it.equals("NOTPROVIDED", ignoreCase = true) }
+            ?: ""
 
-        val reference = listOf(ustrdList.joinToString(" "), strdRef, fallbackRef, endToEnd)
+        val humanRemi = listOf(ustrdList.joinToString(" "), strdRef, addtlNtryInf)
             .firstOrNull { it.isNotBlank() }
             .orEmpty()
-        val effectiveMerchant = counterparty.ifBlank { reference.take(48).ifBlank { "Bank Entry" } }
+        val reference = when {
+            humanRemi.isNotBlank() && txRefId.isNotBlank() && !humanRemi.contains(txRefId, ignoreCase = true) ->
+                "$humanRemi · $txRefId"
+            humanRemi.isNotBlank() -> humanRemi
+            else -> txRefId
+        }
+        val effectiveMerchant = counterparty.ifBlank {
+            humanRemi.take(48).ifBlank { txRefId.take(48).ifBlank { "Bank Entry" } }
+        }
         val category = suggestCategory(effectiveMerchant, reference, type)
-        val hash = computeDedupHash(dateIso, type, absMinor, currency, effectiveMerchant, reference)
+        val hash = nextStatementDedupHash(seenCounts, dateIso, type, absMinor, currency, effectiveMerchant, reference)
 
         return ParsedBankTransaction(
             dateIso = dateIso,
@@ -463,16 +552,21 @@ object BankImportEngine {
         val tags = mutableListOf<Pair<String, String>>()
         val tagHeaderRegex = Regex("""^:(\d{2}[A-Z]?):(.*)$""")
         for (line in lines) {
+            val trimmedLine = line.trim()
             val m = tagHeaderRegex.find(line)
             if (m != null) {
                 tags.add(m.groupValues[1] to m.groupValues[2])
-            } else if (tags.isNotEmpty() && line != "-") {
+            } else if (trimmedLine == "-" || trimmedLine == "-}" || trimmedLine.startsWith("{")) {
+                // SWIFT block boundary/trailer — do not append to preceding tag
+                continue
+            } else if (tags.isNotEmpty()) {
                 val (prevTag, prevBody) = tags.removeAt(tags.lastIndex)
                 tags.add(prevTag to (prevBody + "\n" + line))
             }
         }
 
         val transactions = mutableListOf<ParsedBankTransaction>()
+        val seenCounts = HashMap<String, Int>()
         var skipped = 0
         var i = 0
         while (i < tags.size) {
@@ -528,7 +622,7 @@ object BankImportEngine {
                     val effectiveMerchant = merchant.ifBlank { remi.take(48).ifBlank { ref61.ifBlank { "MT940 Entry" } } }
                     val effectiveRef = remi.ifBlank { ref61 }
                     val category = suggestCategory(effectiveMerchant, effectiveRef, type)
-                    val hash = computeDedupHash(validDate, type, amtMinor, currency, effectiveMerchant, effectiveRef)
+                    val hash = nextStatementDedupHash(seenCounts, validDate, type, amtMinor, currency, effectiveMerchant, effectiveRef)
 
                     transactions.add(
                         ParsedBankTransaction(
@@ -571,15 +665,19 @@ object BankImportEngine {
             val remi = (20..29).mapNotNull { subs[it.toString()] }.joinToString(" ").trim()
             return Triple(merchant, iban, remi.ifBlank { fallbackRef })
         }
-        // Slash-tagged SEPA /NAME/... /REMI/... /IBAN/...
+        // Slash-tagged SEPA /NAME/... /REMI/... /IBAN/... (preserves slashes inside values like "Invoice 2026/04" or "USTD//...")
         if (info.contains("/NAME/", ignoreCase = true) || info.contains("/REMI/", ignoreCase = true)) {
+            val sepaBoundary = "(?=/(?:NAME|IBAN|BIC|REMI|EREF|ORDP|BENM|CNTP|TRTP|MARF|CSID|RTRN|PREF|CREF|PURP|ULTD|ULTC)/|$)"
             fun extractSlash(key: String): String {
-                val r = Regex("""/$key/([^/]+)""", RegexOption.IGNORE_CASE)
+                val r = Regex("""/$key/(.*?)$sepaBoundary""", RegexOption.IGNORE_CASE)
                 return r.find(info)?.groupValues?.get(1)?.trim().orEmpty()
             }
             val merchant = extractSlash("NAME")
-            val iban = extractSlash("IBAN")
-            val remi = extractSlash("REMI").ifBlank { extractSlash("EREF") }
+            val iban = extractSlash("IBAN").replace(" ", "")
+            val rawRemi = extractSlash("REMI")
+                .replace(Regex("""^(?i)(?:USTD|STRD)//"""), "")
+                .trim()
+            val remi = rawRemi.ifBlank { extractSlash("EREF") }
             return Triple(merchant, iban, remi.ifBlank { fallbackRef })
         }
         return Triple(info.take(60), "", info)
@@ -597,6 +695,7 @@ object BankImportEngine {
         val blockRegex = Regex("""<STMTTRN>(.*?)</STMTTRN>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val blocks = blockRegex.findAll(text).map { it.groupValues[1] }.toList()
         val transactions = mutableListOf<ParsedBankTransaction>()
+        val seenCounts = HashMap<String, Int>()
         var skipped = 0
 
         for (block in blocks) {
@@ -609,13 +708,7 @@ object BankImportEngine {
                 continue
             }
 
-            val trnType = extractOfxTag(block, "TRNTYPE")?.uppercase(Locale.ROOT).orEmpty()
-            val type = when {
-                signedMinor < 0L -> TransactionType.EXPENSE
-                signedMinor > 0L -> TransactionType.INCOME
-                trnType == "CREDIT" || trnType == "DEP" || trnType == "DIV" || trnType == "INT" -> TransactionType.INCOME
-                else -> TransactionType.EXPENSE
-            }
+            val type = if (signedMinor < 0L) TransactionType.EXPENSE else TransactionType.INCOME
             val absMinor = abs(signedMinor)
             val name = extractOfxTag(block, "NAME").orEmpty().ifBlank { extractOfxTag(block, "PAYEE").orEmpty() }
             val memo = extractOfxTag(block, "MEMO").orEmpty()
@@ -623,7 +716,7 @@ object BankImportEngine {
             val merchant = name.ifBlank { memo.take(48).ifBlank { "OFX Transaction" } }
             val reference = listOf(memo, fitId).filter { it.isNotBlank() }.joinToString(" · ")
             val category = suggestCategory(merchant, reference, type)
-            val hash = computeDedupHash(dateIso, type, absMinor, currency, merchant, reference)
+            val hash = nextStatementDedupHash(seenCounts, dateIso, type, absMinor, currency, merchant, reference)
 
             transactions.add(
                 ParsedBankTransaction(
@@ -662,18 +755,21 @@ object BankImportEngine {
     // -------------------------------------------------------------------------
 
     fun parseCsv(raw: String): BankImportResult {
-        val cleaned = raw.removePrefix("\uFEFF").replace("\r\n", "\n").replace("\r", "\n")
-        val lines = cleaned.split('\n').filter { it.isNotBlank() }
-        if (lines.size < 2) {
+        val cleaned = raw.removePrefix("\uFEFF").replace("\r\n", "\n").replace("\r", "\n").trim()
+        if (cleaned.isEmpty()) {
             return BankImportResult(StatementFormat.CSV_BALTIC_EU, "", emptyList(), warnings = listOf("Too few CSV rows"))
         }
 
-        val delimiter = detectCsvDelimiter(lines.take(8))
-        val parsedRows = lines.map { splitCsvLine(it, delimiter) }
+        val delimiter = detectCsvDelimiter(cleaned.lineSequence().filter { it.isNotBlank() }.take(12).toList())
+        // Full RFC-4180 quote-aware row parser supporting embedded newlines inside quoted fields!
+        val parsedRows = parseCsvRows(cleaned, delimiter).filter { row -> row.any { it.isNotBlank() } }
+        if (parsedRows.size < 2) {
+            return BankImportResult(StatementFormat.CSV_BALTIC_EU, "", emptyList(), warnings = listOf("Too few CSV rows"))
+        }
 
-        // Locate header row within first 6 lines
+        // Locate header row within first 8 rows
         var headerIdx = -1
-        for (idx in 0 until minOf(6, parsedRows.size)) {
+        for (idx in 0 until minOf(8, parsedRows.size)) {
             val cols = parsedRows[idx].map { it.trim().lowercase(Locale.ROOT) }
             val hasDate = cols.any { matchesAny(it, DATE_HEADERS) }
             val hasAmt = cols.any { matchesAny(it, AMOUNT_HEADERS) || matchesAny(it, DEBIT_HEADERS) || matchesAny(it, CREDIT_HEADERS) }
@@ -689,19 +785,42 @@ object BankImportEngine {
         val headers = parsedRows[headerIdx].map { it.trim().lowercase(Locale.ROOT) }
         val dateCol = headers.indexOfFirst { matchesAny(it, DATE_HEADERS) }
         val amountCol = headers.indexOfFirst { matchesAny(it, AMOUNT_HEADERS) }
-        val debitCol = headers.indexOfFirst { matchesAny(it, DEBIT_HEADERS) }
-        val creditCol = headers.indexOfFirst { matchesAny(it, CREDIT_HEADERS) }
         val dkCol = headers.indexOfFirst { matchesAny(it, DK_HEADERS) }
+        val debitCol = headers.indexOfFirstIndexed { idx, h -> idx != dkCol && matchesAny(h, DEBIT_HEADERS) }
+        val creditCol = headers.indexOfFirstIndexed { idx, h -> idx != dkCol && matchesAny(h, CREDIT_HEADERS) }
         val currencyCol = headers.indexOfFirst { matchesAny(it, CURRENCY_HEADERS) }
         val merchantCol = headers.indexOfFirst { matchesAny(it, MERCHANT_HEADERS) }
-        val refCol = headers.indexOfFirst { matchesAny(it, REFERENCE_HEADERS) }
+        val refCol = headers.indexOfFirstIndexed { idx, h -> idx != merchantCol && matchesAny(h, REFERENCE_HEADERS) }
+        val archiveCol = headers.indexOfFirstIndexed { idx, h -> idx != refCol && idx != merchantCol && matchesAny(h, ARCHIVE_HEADERS) }
         val ibanCol = headers.indexOfFirst { matchesAny(it, IBAN_HEADERS) }
+        val stateCol = headers.indexOfFirst { matchesAny(it, STATE_HEADERS) }
+        val rowTypeCol = headers.indexOfFirst { matchesAny(it, ROW_TYPE_HEADERS) }
 
         val transactions = mutableListOf<ParsedBankTransaction>()
+        val seenCounts = HashMap<String, Int>()
         var skipped = 0
 
         for (r in (headerIdx + 1) until parsedRows.size) {
             val row = parsedRows[r]
+
+            // Skip Revolut/Wise non-completed rows (REVERTED, DECLINED, FAILED, CANCELLED, PENDING)
+            if (stateCol >= 0) {
+                val stateVal = row.getOrNull(stateCol)?.trim()?.uppercase(Locale.ROOT).orEmpty()
+                if (stateVal in SKIPPED_STATES) {
+                    skipped++
+                    continue
+                }
+            }
+
+            // Skip Swedbank balance/turnover row types (10=opening, 82=turnover, 86=closing)
+            if (rowTypeCol >= 0) {
+                val rtVal = row.getOrNull(rowTypeCol)?.trim().orEmpty()
+                if (rtVal == "10" || rtVal == "82" || rtVal == "86") {
+                    skipped++
+                    continue
+                }
+            }
+
             val dateRaw = row.getOrNull(dateCol)?.trim().orEmpty()
             val dateIso = normalizeDateIso(dateRaw)
             if (dateIso == null) {
@@ -716,14 +835,15 @@ object BankImportEngine {
                 continue
             }
 
+            val rawAmtCell = if (amountCol >= 0) row.getOrNull(amountCol).orEmpty() else ""
             var signedMinor: Long? = null
             if (amountCol >= 0) {
-                val parsed = LedgerEngine.parseMajorToMinor(row.getOrNull(amountCol).orEmpty())
+                val parsed = LedgerEngine.parseMajorToMinor(rawAmtCell)
                 if (parsed != null && parsed != 0L) {
                     val dkVal = if (dkCol >= 0) row.getOrNull(dkCol)?.trim()?.uppercase(Locale.ROOT).orEmpty() else ""
                     signedMinor = when {
-                        dkVal == "D" || dkVal == "DEBIT" || dkVal == "DBIT" -> -abs(parsed)
-                        dkVal == "K" || dkVal == "C" || dkVal == "CREDIT" || dkVal == "CRDT" -> abs(parsed)
+                        dkVal == "D" || dkVal == "DEBIT" || dkVal == "DEBETS" || dkVal == "DBIT" -> -abs(parsed)
+                        dkVal == "K" || dkVal == "C" || dkVal == "CREDIT" || dkVal == "KREDĪTS" || dkVal == "CRDT" -> abs(parsed)
                         else -> parsed
                     }
                 }
@@ -747,14 +867,22 @@ object BankImportEngine {
             val absMinor = abs(signedMinor)
             val currency = row.getOrNull(currencyCol)?.trim()?.uppercase(Locale.ROOT)
                 ?.takeIf { it.length == 3 && it.all(Char::isLetter) }
+                ?: sniffCurrencyFromCell(rawAmtCell)
                 ?: "EUR"
             val rawMerchant = row.getOrNull(merchantCol)?.trim().orEmpty()
-            val rawRef = if (refCol >= 0 && refCol != merchantCol) row.getOrNull(refCol)?.trim().orEmpty() else ""
+            val rawRef = if (refCol >= 0) row.getOrNull(refCol)?.replace('\n', ' ')?.trim().orEmpty() else ""
+            val rawArchive = if (archiveCol >= 0) row.getOrNull(archiveCol)?.trim().orEmpty() else ""
             val rawIban = row.getOrNull(ibanCol)?.trim().orEmpty()
             val merchant = rawMerchant.ifBlank { rawRef.take(48).ifBlank { "CSV Entry" } }
-            val reference = rawRef.ifBlank { rawMerchant }
+            val baseRef = rawRef.ifBlank { rawMerchant }
+            val reference = when {
+                baseRef.isNotBlank() && rawArchive.isNotBlank() && !baseRef.contains(rawArchive, ignoreCase = true) ->
+                    "$baseRef · $rawArchive"
+                baseRef.isNotBlank() -> baseRef
+                else -> rawArchive
+            }
             val category = suggestCategory(merchant, reference, type)
-            val hash = computeDedupHash(dateIso, type, absMinor, currency, merchant, reference)
+            val hash = nextStatementDedupHash(seenCounts, dateIso, type, absMinor, currency, merchant, reference)
 
             transactions.add(
                 ParsedBankTransaction(
@@ -778,6 +906,65 @@ object BankImportEngine {
             transactions = transactions,
             skippedRows = skipped
         )
+    }
+
+    private inline fun <T> List<T>.indexOfFirstIndexed(predicate: (Int, T) -> Boolean): Int {
+        for (idx in indices) {
+            if (predicate(idx, this[idx])) return idx
+        }
+        return -1
+    }
+
+    private fun sniffCurrencyFromCell(cell: String): String? {
+        val u = cell.uppercase(Locale.ROOT)
+        return when {
+            u.contains("USD") || cell.contains('$') -> "USD"
+            u.contains("GBP") || cell.contains('£') -> "GBP"
+            u.contains("PLN") || cell.contains("zł", ignoreCase = true) -> "PLN"
+            u.contains("SEK") || Regex("(?i)\\bkr\\b").containsMatchIn(cell) -> "SEK"
+            u.contains("CHF") -> "CHF"
+            u.contains("EUR") || cell.contains('€') -> "EUR"
+            else -> null
+        }
+    }
+
+    internal fun parseCsvRows(text: String, delimiter: Char): List<List<String>> {
+        val rows = mutableListOf<List<String>>()
+        var curRow = mutableListOf<String>()
+        val curCell = StringBuilder()
+        var inQuotes = false
+        var i = 0
+        val len = text.length
+        while (i < len) {
+            val ch = text[i]
+            when {
+                ch == '"' -> {
+                    if (inQuotes && i + 1 < len && text[i + 1] == '"') {
+                        curCell.append('"')
+                        i++
+                    } else {
+                        inQuotes = !inQuotes
+                    }
+                }
+                ch == delimiter && !inQuotes -> {
+                    curRow.add(curCell.toString().trim())
+                    curCell.setLength(0)
+                }
+                ch == '\n' && !inQuotes -> {
+                    curRow.add(curCell.toString().trim())
+                    curCell.setLength(0)
+                    rows.add(curRow)
+                    curRow = mutableListOf()
+                }
+                else -> curCell.append(ch)
+            }
+            i++
+        }
+        if (curCell.isNotEmpty() || curRow.isNotEmpty()) {
+            curRow.add(curCell.toString().trim())
+            rows.add(curRow)
+        }
+        return rows
     }
 
     internal fun detectCsvDelimiter(sampleLines: List<String>): Char {
@@ -838,19 +1025,28 @@ object BankImportEngine {
         "value date", "transaction date", "darījuma datums", "maksājuma datums", "created on"
     )
     private val AMOUNT_HEADERS = setOf("amount", "summa", "total", "darījuma summa", "source amount", "target amount")
-    private val DEBIT_HEADERS = setOf("debit", "debits", "outflow", "izmaksas")
+    private val DEBIT_HEADERS = setOf("debit", "debets", "debits", "outflow", "izmaksas")
     private val CREDIT_HEADERS = setOf("credit", "kredīts", "inflow", "iemaksas")
-    private val DK_HEADERS = setOf("d/k", "d/c", "c/d", "debit/credit", "debits/kredīts")
+    private val DK_HEADERS = setOf(
+        "d/k", "d/c", "c/d", "debit/credit", "debit / credit",
+        "debets/kredīts", "debets / kredīts", "debits/kredīts", "debits / kredīts"
+    )
     private val CURRENCY_HEADERS = setOf("currency", "valūta", "ccy", "source currency")
     private val MERCHANT_HEADERS = setOf(
-        "beneficiary", "counterparty", "saņēmējs", "maksātājs", "saņēmējs/maksātājs",
+        "beneficiary", "counterparty", "saņēmējs", "maksātājs", "saņēmējs/maksātājs", "maksātājs / saņēmējs",
         "description", "apraksts", "merchant", "name", "nosaukums", "partner", "payee"
     )
     private val REFERENCE_HEADERS = setOf(
-        "details", "payment details", "maksājuma mērķis", "mērķis", "reference",
-        "papildinformācija", "memo", "archive code", "arhīva kods", "info"
+        "details", "payment details", "maksājuma mērķis", "mērķis", "informācija saņēmējam",
+        "payment reference", "reference", "papildinformācija", "memo", "info"
     )
-    private val IBAN_HEADERS = setOf("iban", "saņēmēja konts", "counterparty account", "konta numurs")
+    private val ARCHIVE_HEADERS = setOf(
+        "arhīva kods", "archive code", "transferwise id", "transaction id", "dokumenta nr", "atsauces nr"
+    )
+    private val IBAN_HEADERS = setOf("iban", "saņēmēja konts", "counterparty account", "konta numurs", "konta nr", "payee account")
+    private val STATE_HEADERS = setOf("state", "status", "statuss")
+    private val ROW_TYPE_HEADERS = setOf("ieraksta tips", "row type")
+    private val SKIPPED_STATES = setOf("REVERTED", "DECLINED", "FAILED", "CANCELLED", "CANCELED", "PENDING", "REJECTED")
     private val SUMMARY_ROW_MARKERS = listOf(
         "sākuma atlikums", "beigu atlikums", "apgrozījums", "opening balance", "closing balance", "turnover"
     )
@@ -879,7 +1075,7 @@ object BankImportEngine {
         val rawAmt = lines.getOrNull(7)?.trim().orEmpty()
         var currency = "EUR"
         val amountMinor = if (rawAmt.isNotBlank()) {
-            val m = Regex("""^([A-Z]{3})(\d+(?:[.,]\d{1,2})?)$""").find(rawAmt.uppercase(Locale.ROOT))
+            val m = Regex("""^([A-Z]{3})\s*(\d+(?:[.,]\d{1,2})?)$""").find(rawAmt.uppercase(Locale.ROOT))
                 ?: return null
             currency = m.groupValues[1]
             LedgerEngine.parseMajorToMinor(m.groupValues[2])?.takeIf { it > 0L } ?: return null

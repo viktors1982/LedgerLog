@@ -18,18 +18,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +48,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -129,10 +134,12 @@ fun OverviewScreen(
 
     var showAddAccountDialog by remember { mutableStateOf(false) }
     var editingBudgetCategory by remember { mutableStateOf<CategoryEntity?>(null) }
+    var deletingAccount by remember { mutableStateOf<AccountEntity?>(null) }
 
     val masked = settings.privacyMaskEnabled
     val cur = settings.baseCurrency
     val accountSavedMsg = stringResource(R.string.account_saved)
+    val accountDeletedMsg = stringResource(R.string.account_deleted)
     val budgetSavedMsg = stringResource(R.string.budget_saved)
     val demoLoadedMsg = stringResource(R.string.vault_demo_loaded)
 
@@ -467,20 +474,33 @@ fun OverviewScreen(
                                             )
                                         }
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(
-                                            text = LedgerEngine.formatMinor(ab.nativeBalanceMinor, ab.account.currency, masked = masked),
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            color = if (ab.nativeBalanceMinor < 0L) LedgerColors.VaultRose else MaterialTheme.colorScheme.onSurface
-                                        )
-                                        if (ab.account.currency != cur) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(horizontalAlignment = Alignment.End) {
                                             Text(
-                                                text = "≈ ${LedgerEngine.formatMinor(ab.baseBalanceMinor, cur, masked = masked)}",
+                                                text = LedgerEngine.formatMinor(ab.nativeBalanceMinor, ab.account.currency, masked = masked),
                                                 fontFamily = FontFamily.Monospace,
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 13.sp,
+                                                color = if (ab.nativeBalanceMinor < 0L) LedgerColors.VaultRose else MaterialTheme.colorScheme.onSurface
+                                            )
+                                            if (ab.account.currency != cur) {
+                                                Text(
+                                                    text = "≈ ${LedgerEngine.formatMinor(ab.baseBalanceMinor, cur, masked = masked)}",
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        IconButton(
+                                            onClick = { deletingAccount = ab.account },
+                                            modifier = Modifier.size(30.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.DeleteOutline,
+                                                contentDescription = stringResource(R.string.action_delete),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
                                     }
@@ -713,6 +733,31 @@ fun OverviewScreen(
             }
         )
     }
+
+    deletingAccount?.let { acc ->
+        AlertDialog(
+            onDismissRequest = { deletingAccount = null },
+            title = { Text(stringResource(R.string.account_delete_confirm_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.account_delete_confirm_body, acc.name)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        deletingAccount = null
+                        scope.launch {
+                            container.repository.deleteAccount(acc.id)
+                            snackbarHostState.showSnackbar(accountDeletedMsg)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = LedgerColors.RedAlert)
+                ) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingAccount = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
 }
 
 @Composable
@@ -792,13 +837,17 @@ private fun AddAccountDialog(
     var iban by remember { mutableStateOf("") }
     var balanceText by remember { mutableStateOf("0.00") }
     var selectedType by remember { mutableStateOf(AccountType.CHECKING) }
+    var isLiabilityBalance by remember { mutableStateOf(selectedType.isLiabilityByDefault) }
     var selectedCurrency by remember { mutableStateOf(defaultCurrency) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_dialog_title), fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -810,7 +859,10 @@ private fun AddAccountDialog(
                     AccountType.entries.forEach { t ->
                         FilterChip(
                             selected = selectedType == t,
-                            onClick = { selectedType = t },
+                            onClick = {
+                                selectedType = t
+                                isLiabilityBalance = t.isLiabilityByDefault
+                            },
                             label = { Text(stringResource(t.labelRes()), fontSize = 11.sp) }
                         )
                     }
@@ -827,11 +879,26 @@ private fun AddAccountDialog(
                 OutlinedTextField(
                     value = balanceText,
                     onValueChange = { balanceText = it },
-                    label = { Text(stringResource(R.string.account_initial_balance_label)) },
+                    label = { Text("${stringResource(R.string.account_initial_balance_label)} ($selectedCurrency)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_is_liability_toggle),
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = isLiabilityBalance,
+                        onCheckedChange = { isLiabilityBalance = it }
+                    )
+                }
                 OutlinedTextField(
                     value = institution,
                     onValueChange = { institution = it },
@@ -853,13 +920,14 @@ private fun AddAccountDialog(
                 onClick = {
                     val trimmed = name.trim()
                     if (trimmed.isBlank()) return@Button
-                    val parsedBalance = LedgerEngine.parseMajorToMinor(balanceText) ?: 0L
+                    val rawParsed = LedgerEngine.parseMajorToMinor(balanceText) ?: 0L
+                    val signedBalance = if (isLiabilityBalance) -kotlin.math.abs(rawParsed) else rawParsed
                     onSave(
                         AccountEntity(
                             name = trimmed,
                             type = selectedType,
                             currency = selectedCurrency,
-                            initialBalanceMinor = parsedBalance,
+                            initialBalanceMinor = signedBalance,
                             iban = iban.trim(),
                             institution = institution.trim()
                         )

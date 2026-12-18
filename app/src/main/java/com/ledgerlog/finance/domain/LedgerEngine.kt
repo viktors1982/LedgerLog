@@ -155,6 +155,14 @@ object LedgerEngine {
     fun parseMajorToMinor(raw: String): Long? {
         var cleaned = raw.trim()
         if (cleaned.isEmpty()) return null
+
+        // Handle accounting negative parentheses "(45.90)" and trailing minus "45,90-"
+        var negative = false
+        if (cleaned.startsWith("(") && cleaned.endsWith(")")) {
+            negative = true
+            cleaned = cleaned.substring(1, cleaned.length - 1).trim()
+        }
+
         // Strip currency letters, symbols, NBSP and spaces
         cleaned = cleaned
             .replace("\u00A0", "")
@@ -170,10 +178,24 @@ object LedgerEngine {
             .replace("PLN", "", ignoreCase = true)
             .replace("SEK", "", ignoreCase = true)
             .replace("CHF", "", ignoreCase = true)
+            .replace(Regex("(?i)(?:^kr|kr$)"), "")
             .replace("−", "-")
             .replace("–", "-")
             .trim()
         if (cleaned.isEmpty()) return null
+
+        if (cleaned.endsWith("-") && !cleaned.startsWith("-")) {
+            negative = true
+            cleaned = cleaned.dropLast(1).trim()
+        } else if (cleaned.startsWith("-")) {
+            negative = !negative
+            cleaned = cleaned.drop(1).trim()
+        } else if (cleaned.startsWith("+")) {
+            cleaned = cleaned.drop(1).trim()
+        }
+        if (cleaned.isEmpty()) return null
+        // Reject scientific notation or unexpected letters
+        if (!cleaned.all { it.isDigit() || it == '.' || it == ',' }) return null
 
         val lastComma = cleaned.lastIndexOf(',')
         val lastDot = cleaned.lastIndexOf('.')
@@ -191,20 +213,30 @@ object LedgerEngine {
             lastComma >= 0 -> {
                 val digitsAfter = cleaned.length - lastComma - 1
                 val commaCount = cleaned.count { it == ',' }
-                if (commaCount == 1 && digitsAfter in 1..2) {
-                    cleaned.replace(',', '.')
-                } else if (commaCount >= 1 && digitsAfter == 3) {
-                    // Thousands separator like "1,250"
-                    cleaned.replace(",", "")
+                when {
+                    commaCount == 1 && digitsAfter == 0 -> cleaned.dropLast(1) // SWIFT MT940 "250,"
+                    commaCount == 1 && digitsAfter in 1..2 -> cleaned.replace(',', '.')
+                    commaCount >= 1 && digitsAfter == 3 -> cleaned.replace(",", "") // Thousands "1,250"
+                    else -> cleaned.replace(',', '.')
+                }
+            }
+            lastDot >= 0 -> {
+                val dotCount = cleaned.count { it == '.' }
+                if (dotCount >= 2 && cleaned.split('.').drop(1).all { it.length == 3 }) {
+                    // European multi-thousands without decimals: "1.234.567"
+                    cleaned.replace(".", "")
                 } else {
-                    cleaned.replace(',', '.')
+                    cleaned
                 }
             }
             else -> cleaned
         }
 
+        if (normalized.isEmpty()) return null
+        val signedNormalized = if (negative) "-$normalized" else normalized
+
         return runCatching {
-            val bd = BigDecimal(normalized)
+            val bd = BigDecimal(signedNormalized)
             bd.movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact()
         }.getOrNull()
     }
@@ -389,11 +421,12 @@ object LedgerEngine {
         val savingsRateBps = if (incomeMinor <= 0L) {
             0
         } else {
-            val rawBps = BigInteger.valueOf(netMinor)
+            BigInteger.valueOf(netMinor)
                 .multiply(BigInteger.valueOf(10_000L))
                 .divide(BigInteger.valueOf(incomeMinor))
+                .max(BigInteger.valueOf(-10_000L))
+                .min(BigInteger.valueOf(10_000L))
                 .toInt()
-            rawBps.coerceIn(-10_000, 10_000)
         }
         return MonthlyCashflowPoint(
             yearMonth = month,
@@ -455,8 +488,9 @@ object LedgerEngine {
                     BigInteger.valueOf(spent)
                         .multiply(BigInteger.valueOf(10_000L))
                         .divide(BigInteger.valueOf(budget))
+                        .max(BigInteger.ZERO)
+                        .min(BigInteger.valueOf(999_999L))
                         .toInt()
-                        .coerceIn(0, 999_999)
                 }
 
                 val status = when {

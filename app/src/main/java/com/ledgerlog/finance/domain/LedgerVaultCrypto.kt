@@ -428,9 +428,9 @@ object LedgerVaultCrypto {
             val o = txArr.optJSONObject(i) ?: continue
             val dateIso = o.optString("dateIso")
             val accId = o.optLong("accountId", 0L)
-            if (dateIso.isBlank() || (validAccountIds.isNotEmpty() && accId !in validAccountIds)) continue
+            if (dateIso.isBlank() || accId !in validAccountIds) continue
             val transferAccId = if (!o.isNull("transferAccountId")) {
-                o.optLong("transferAccountId", 0L).takeIf { it > 0L && (validAccountIds.isEmpty() || it in validAccountIds) }
+                o.optLong("transferAccountId", 0L).takeIf { it in validAccountIds }
             } else null
             val transferToMinor = if (!o.isNull("transferToAmountMinor")) {
                 o.optLong("transferToAmountMinor", -1L).takeIf { it >= 0L }
@@ -507,7 +507,7 @@ object LedgerVaultCrypto {
             val dateIso = o.optString("dateIso")
             if (dateIso.isBlank()) continue
             val accId = if (!o.isNull("accountId")) {
-                o.optLong("accountId", 0L).takeIf { it > 0L && (validAccountIds.isEmpty() || it in validAccountIds) }
+                o.optLong("accountId", 0L).takeIf { it in validAccountIds }
             } else null
             invEvents.add(
                 InvestmentEventEntity(
@@ -571,8 +571,9 @@ object LedgerVaultCrypto {
             val accName = accountsById[tx.accountId]?.name ?: "#${tx.accountId}"
             val destName = tx.transferAccountId?.let { accountsById[it]?.name ?: "#$it" }.orEmpty()
             val catName = categoriesById[tx.categoryId]?.nameEn ?: tx.categoryId
-            val whole = tx.amountMinor / 100L
-            val cents = (tx.amountMinor % 100L).toString().padStart(2, '0')
+            val absMinor = kotlin.math.abs(tx.amountMinor)
+            val whole = absMinor / 100L
+            val cents = (absMinor % 100L).toString().padStart(2, '0')
             val signedMajor = if (tx.type == TransactionType.EXPENSE) "-$whole.$cents" else "$whole.$cents"
             sb.appendLine(
                 listOf(
@@ -706,7 +707,8 @@ object LedgerVaultCrypto {
 
     internal fun csvSafe(raw: String): String {
         val noBreaks = raw.replace('\n', ' ').replace('\r', ' ')
-        val neutralized = if (noBreaks.isNotEmpty() && noBreaks[0] in charArrayOf('=', '+', '-', '@', '\t')) {
+        val firstSignificant = noBreaks.trimStart().firstOrNull()
+        val neutralized = if (firstSignificant != null && firstSignificant in charArrayOf('=', '+', '-', '@', '\t')) {
             "'$noBreaks"
         } else {
             noBreaks

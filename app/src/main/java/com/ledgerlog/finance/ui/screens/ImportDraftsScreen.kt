@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FileOpen
@@ -58,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -118,6 +120,7 @@ fun ImportDraftsScreen(
     var showTestParserDialog by remember { mutableStateOf(false) }
     var sepaInput by remember { mutableStateOf("") }
     var decodedSepa by remember { mutableStateOf<EpcSepaPayment?>(null) }
+    var sepaManualAmt by remember { mutableStateOf("") }
     var sepaError by remember { mutableStateOf<String?>(null) }
 
     val draftApprovedMsg = stringResource(R.string.import_draft_approved)
@@ -461,6 +464,7 @@ fun ImportDraftsScreen(
                                     sepaError = sepaInvalidMsg
                                 } else {
                                     decodedSepa = parsed
+                                    sepaManualAmt = ""
                                     sepaError = null
                                 }
                             },
@@ -533,6 +537,19 @@ fun ImportDraftsScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                if (sepa.amountMinor == null) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    OutlinedTextField(
+                                        value = sepaManualAmt,
+                                        onValueChange = { sepaManualAmt = it },
+                                        label = { Text(stringResource(R.string.import_sepa_enter_amount, sepa.currency), fontSize = 12.sp) },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                                val effectiveSepaAmt = sepa.amountMinor
+                                    ?: LedgerEngine.parseMajorToMinor(sepaManualAmt)?.takeIf { it > 0L }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Button(
                                     onClick = {
@@ -542,7 +559,7 @@ fun ImportDraftsScreen(
                                             scope.launch { snackbarHostState.showSnackbar(needAccountMsg) }
                                             return@Button
                                         }
-                                        val amt = sepa.amountMinor ?: return@Button
+                                        val amt = effectiveSepaAmt ?: return@Button
                                         val todayIso = LocalDate.now().toString()
                                         val hash = BankImportEngine.computeDedupHash(
                                             todayIso, TransactionType.EXPENSE, amt, sepa.currency, sepa.recipientName, sepa.bestReference
@@ -566,10 +583,11 @@ fun ImportDraftsScreen(
                                             )
                                             decodedSepa = null
                                             sepaInput = ""
+                                            sepaManualAmt = ""
                                             snackbarHostState.showSnackbar(sepaLoggedMsg)
                                         }
                                     },
-                                    enabled = sepa.amountMinor != null,
+                                    enabled = effectiveSepaAmt != null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(stringResource(R.string.import_sepa_log_expense))
@@ -666,7 +684,7 @@ BCD
 SCT
 HABALV22
 Elektrum Latvija AS
-LV80HABA0551012345678
+LV48HABA0551000012345
 EUR64.50
 
 
@@ -678,7 +696,7 @@ private val SAMPLE_CAMT053_XML = """
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
   <BkToCstmrStmt>
     <Stmt>
-      <Acct><Id><IBAN>LV80HABA0551012345678</IBAN></Id></Acct>
+      <Acct><Id><IBAN>LV87HABA0551012345678</IBAN></Id></Acct>
       <Ntry>
         <Amt Ccy="EUR">27.45</Amt>
         <CdtDbtInd>DBIT</CdtDbtInd>

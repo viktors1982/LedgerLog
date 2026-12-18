@@ -60,7 +60,10 @@ class LedgerRepository(
     }
 
     suspend fun deleteAccount(accountId: Long) {
-        db.accountDao().deleteById(accountId)
+        db.withTransaction {
+            db.transactionDao().clearTransferAccountReference(accountId)
+            db.accountDao().deleteById(accountId)
+        }
         refreshWidget()
     }
 

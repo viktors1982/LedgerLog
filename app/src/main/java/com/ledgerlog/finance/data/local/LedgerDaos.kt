@@ -79,6 +79,9 @@ interface TransactionDao {
     @Update
     suspend fun update(entity: TransactionEntity)
 
+    @Query("UPDATE transactions SET transferAccountId = NULL WHERE transferAccountId = :accountId")
+    suspend fun clearTransferAccountReference(accountId: Long)
+
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: Long)
 

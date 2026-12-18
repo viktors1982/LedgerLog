@@ -25,7 +25,8 @@ data class RealizedLotMatch(
     val proceedsBaseMinor: Long,
     val costBasisBaseMinor: Long,
     val sellFeeBaseMinor: Long,
-    val realizedGainBaseMinor: Long
+    val realizedGainBaseMinor: Long,
+    val unmatchedQtyMicros: Long = 0L
 )
 
 data class CapitalGainsReport(
@@ -156,7 +157,12 @@ object TaxAndFireEngine {
         baseCurrency: String,
         fxRates: Map<String, Long>
     ): CapitalGainsReport {
-        val sorted = events.sortedWith(compareBy<InvestmentEventEntity> { it.dateIso }.thenBy { it.timestampMs }.thenBy { it.id })
+        val sorted = events.sortedWith(
+            compareBy<InvestmentEventEntity> { it.dateIso }
+                .thenBy { it.timestampMs }
+                .thenBy { eventOrderPriority(it.eventType) }
+                .thenBy { it.id }
+        )
         val lotsByTicker = HashMap<String, ArrayDeque<OpenLot>>()
         val matches = mutableListOf<RealizedLotMatch>()
 
@@ -221,7 +227,8 @@ object TaxAndFireEngine {
                             proceedsBaseMinor = amtBase,
                             costBasisBaseMinor = matchedCostBasis,
                             sellFeeBaseMinor = feeBase,
-                            realizedGainBaseMinor = realizedGain
+                            realizedGainBaseMinor = realizedGain,
+                            unmatchedQtyMicros = remainingToSell.coerceAtLeast(0L)
                         )
                     )
                 }
@@ -311,6 +318,14 @@ object TaxAndFireEngine {
             deferralSavingsVsFifoMinor = deferralSavings,
             lotMatches = fifoBaseline.lotMatches
         )
+    }
+
+    private fun eventOrderPriority(type: InvestmentEventType): Int = when (type) {
+        InvestmentEventType.CONTRIBUTION -> 0
+        InvestmentEventType.BUY -> 1
+        InvestmentEventType.DIVIDEND -> 2
+        InvestmentEventType.SELL -> 3
+        InvestmentEventType.WITHDRAWAL -> 4
     }
 
     private fun computeTaxMinor(taxableBaseMinor: Long, taxRateBps: Int): Long {

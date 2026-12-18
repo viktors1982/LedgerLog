@@ -76,6 +76,7 @@ import com.ledgerlog.finance.ui.components.MonteCarloFanChart
 import com.ledgerlog.finance.ui.labelRes
 import com.ledgerlog.finance.ui.theme.LedgerColors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
@@ -129,10 +130,10 @@ fun TaxFireScreen(
 
     // FIRE Lab interactive state
     var monthlyContribText by remember(settings.fireMonthlyContributionMinor) {
-        mutableStateOf("${settings.fireMonthlyContributionMinor / 100L}")
+        mutableStateOf(formatEditableMajor(settings.fireMonthlyContributionMinor))
     }
     var targetSpendText by remember(settings.fireTargetAnnualSpendMinor) {
-        mutableStateOf("${settings.fireTargetAnnualSpendMinor / 100L}")
+        mutableStateOf(formatEditableMajor(settings.fireTargetAnnualSpendMinor))
     }
     var expectedReturnPct by remember(settings.fireExpectedReturnBps) {
         mutableFloatStateOf(settings.fireExpectedReturnBps / 100f)
@@ -180,6 +181,9 @@ fun TaxFireScreen(
 
     var fireResult by remember { mutableStateOf<FireSimulationResult?>(null) }
     LaunchedEffect(fireParams) {
+        if (fireResult != null) {
+            delay(60L)
+        }
         fireResult = withContext(Dispatchers.Default) {
             TaxAndFireEngine.runMonteCarloFire(fireParams)
         }
@@ -539,6 +543,12 @@ fun TaxFireScreen(
             }
         )
     }
+}
+
+private fun formatEditableMajor(minor: Long): String {
+    val whole = minor / 100L
+    val cents = kotlin.math.abs(minor % 100L)
+    return if (cents == 0L) "$whole" else "$whole.${cents.toString().padStart(2, '0')}"
 }
 
 @Composable

@@ -397,6 +397,7 @@ private fun AddTransactionDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val invalidAmtMsg = stringResource(R.string.ledger_invalid_amount)
+    val transferNeedTwoMsg = stringResource(R.string.ledger_transfer_need_two_accounts)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -421,7 +422,13 @@ private fun AddTransactionDialog(
                     accounts.forEach { acc ->
                         FilterChip(
                             selected = sourceAccount.id == acc.id,
-                            onClick = { sourceAccount = acc },
+                            onClick = {
+                                sourceAccount = acc
+                                if (destAccount.id == acc.id) {
+                                    destAccount = accounts.firstOrNull { it.id != acc.id } ?: acc
+                                }
+                                errorMsg = null
+                            },
                             label = { Text("${acc.name} (${acc.currency})", fontSize = 11.sp) }
                         )
                     }
@@ -511,6 +518,10 @@ private fun AddTransactionDialog(
                     val amt = LedgerEngine.parseMajorToMinor(amountText)
                     if (amt == null || amt <= 0L) {
                         errorMsg = invalidAmtMsg
+                        return@Button
+                    }
+                    if (txType == TransactionType.TRANSFER && (accounts.size < 2 || destAccount.id == sourceAccount.id)) {
+                        errorMsg = transferNeedTwoMsg
                         return@Button
                     }
                     val validDate = BankImportEngine.normalizeDateIso(dateText) ?: LocalDate.now().toString()

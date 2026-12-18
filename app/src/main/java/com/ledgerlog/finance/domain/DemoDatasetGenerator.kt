@@ -47,7 +47,7 @@ object DemoDatasetGenerator {
             type = AccountType.CHECKING,
             currency = "EUR",
             initialBalanceMinor = 215_000L, // €2,150.00 starting 6 months ago
-            iban = "LV80HABA0551012345678",
+            iban = "LV87HABA0551012345678",
             institution = "Swedbank LV",
             includeInNetWorth = true,
             createdAtMs = nowMs
@@ -58,7 +58,7 @@ object DemoDatasetGenerator {
             type = AccountType.SAVINGS,
             currency = "EUR",
             initialBalanceMinor = 750_000L, // €7,500.00
-            iban = "LV44UNLA0050019876543",
+            iban = "LV86UNLA0050019876543",
             institution = "SEB LV",
             includeInNetWorth = true,
             createdAtMs = nowMs
@@ -69,7 +69,7 @@ object DemoDatasetGenerator {
             type = AccountType.INVESTMENT,
             currency = "EUR",
             initialBalanceMinor = 2_100_000L, // €21,000.00
-            iban = "LV21HABA0551099887766",
+            iban = "LV56HABA0551099887766",
             institution = "Swedbank / IBKR",
             includeInNetWorth = true,
             createdAtMs = nowMs
@@ -80,7 +80,7 @@ object DemoDatasetGenerator {
             type = AccountType.CHECKING,
             currency = "USD",
             initialBalanceMinor = 84_000L, // $840.00
-            iban = "LT603250098765432101",
+            iban = "LT853250098765432101",
             institution = "Revolut",
             includeInNetWorth = true,
             createdAtMs = nowMs
@@ -252,10 +252,10 @@ object DemoDatasetGenerator {
                 )
             }
 
-            // 4. Recurring Subscriptions (Spotify has +25% price creep on latest charge!)
-            val spotifyDay = if (mBack == 0) minOf(today.dayOfMonth, 10) else 10
-            val spotifyMinor = if (mBack == 0) 999L else 799L // €7.99 -> €9.99 (+25.0% PRICE CREEP!)
-            addTx(clampDay(spotifyDay), accSwedbank.id, TransactionType.EXPENSE, spotifyMinor, "EUR", "subscriptions", "Spotify Premium", "SPOTIFY *EU${6 - mBack}", source = TransactionSource.IMPORT_CAMT053)
+            // 4. Recurring Subscriptions (Spotify always bills on day 10; latest billed cycle has +25% price creep €7.99 -> €9.99!)
+            val spotifyCreepMonthBack = if (today.dayOfMonth >= 10) 0 else 1
+            val spotifyMinor = if (mBack == spotifyCreepMonthBack) 999L else 799L
+            addTx(clampDay(10), accSwedbank.id, TransactionType.EXPENSE, spotifyMinor, "EUR", "subscriptions", "Spotify Premium", "SPOTIFY *EU${6 - mBack}", source = TransactionSource.IMPORT_CAMT053)
             addTx(clampDay(12), accSwedbank.id, TransactionType.EXPENSE, 1_199L, "EUR", "subscriptions", "Netflix", "NETFLIX.COM", source = TransactionSource.IMPORT_CAMT053)
             addTx(clampDay(8), accSwedbank.id, TransactionType.EXPENSE, 4_900L, "EUR", "subscriptions", "MyFitness Riga", "Gym membership", source = TransactionSource.IMPORT_CAMT053)
             addTx(clampDay(15), accSwedbank.id, TransactionType.EXPENSE, 299L, "EUR", "subscriptions", "iCloud+", "APPLE.COM/BILL", source = TransactionSource.IMPORT_CAMT053)

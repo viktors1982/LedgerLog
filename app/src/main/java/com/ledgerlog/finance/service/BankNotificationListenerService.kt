@@ -33,7 +33,12 @@ class BankNotificationListenerService : NotificationListenerService() {
         val pkg = posted.packageName ?: return
         if (!NotificationDraftParser.isSupportedBankPackage(pkg)) return
 
-        val extras = posted.notification?.extras ?: return
+        val notif = posted.notification ?: return
+        // Ignore Android group summaries and ongoing foreground-service notifications
+        if ((notif.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+        if ((notif.flags and Notification.FLAG_ONGOING_EVENT) != 0) return
+
+        val extras = notif.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
