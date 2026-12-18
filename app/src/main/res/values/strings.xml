@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LedgerLog</string>
+    <string name="widget_name">LedgerLog Net Worth</string>
+    <string name="widget_description">Offline Net Worth, Monthly Savings Rate, and Pending Drafts (0 INTERNET)</string>
+    <string name="notification_listener_label">LedgerLog Bank Push Draft Parser (Opt-In, Offline)</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_import">Import</string>
+    <string name="nav_tax_fire">Tax &amp; FIRE</string>
+    <string name="nav_vault">Vault</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_approve">Approve</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_import">Import</string>
+
+    <!-- Theme & Language Labels -->
+    <string name="theme_oled">OLED Black</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_latvian">Latviešu</string>
+
+    <!-- Account Types -->
+    <string name="acc_type_checking">Checking</string>
+    <string name="acc_type_savings">Savings</string>
+    <string name="acc_type_cash">Cash</string>
+    <string name="acc_type_card">Credit Card</string>
+    <string name="acc_type_investment">Investment</string>
+    <string name="acc_type_loan">Loan</string>
+    <string name="acc_type_asset">Asset</string>
+
+    <!-- Transaction Types -->
+    <string name="tx_type_all">All</string>
+    <string name="tx_type_expense">Expense</string>
+    <string name="tx_type_income">Income</string>
+    <string name="tx_type_transfer">Transfer</string>
+
+    <!-- Budget Status -->
+    <string name="budget_on_track">On Track</string>
+    <string name="budget_fast_pace">Fast Pace</string>
+    <string name="budget_overspent">Overspent</string>
+    <string name="budget_no_limit">No Limit</string>
+
+    <!-- Cadence -->
+    <string name="cadence_monthly">Monthly</string>
+    <string name="cadence_quarterly">Quarterly</string>
+    <string name="cadence_annual">Annual</string>
+
+    <!-- Tax Models -->
+    <string name="tax_model_fifo">FIFO</string>
+    <string name="tax_model_lifo">LIFO</string>
+    <string name="tax_model_lv_inv">LV Ieguldījumu konts</string>
+
+    <!-- Investment Event Types -->
+    <string name="inv_contribution">Contribution</string>
+    <string name="inv_withdrawal">Withdrawal</string>
+    <string name="inv_buy">Buy</string>
+    <string name="inv_sell">Sell</string>
+    <string name="inv_dividend">Dividend</string>
+
+    <!-- Vault Lock Screen -->
+    <string name="lock_title">LedgerLog Vault Locked</string>
+    <string name="lock_subtitle">Authenticate locally to access your private financial ledger</string>
+    <string name="lock_biometric_btn">Unlock with Biometrics</string>
+    <string name="lock_unlock">Unlock Vault</string>
+    <string name="lock_verifying">Verifying…</string>
+    <string name="lock_wrong_pin">Incorrect PIN</string>
+    <string name="lock_cooldown">Too many attempts. Try again in %1$ds</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_title">LedgerLog</string>
+    <string name="overview_badge_offline">0 INTERNET · EXACT CENTS</string>
+    <string name="overview_net_worth">Net Worth</string>
+    <string name="overview_assets">Assets</string>
+    <string name="overview_liabilities">Liabilities</string>
+    <string name="overview_savings_rate">Savings Rate</string>
+    <string name="overview_monthly_cashflow">Monthly Cashflow</string>
+    <string name="overview_income_label">Income</string>
+    <string name="overview_expense_label">Expenses</string>
+    <string name="overview_net_worth_trend">6-Month Net Worth Trajectory</string>
+    <string name="overview_cashflow_trend">Monthly Income vs Expenses</string>
+    <string name="overview_accounts_title">Accounts</string>
+    <string name="overview_add_account">+ Account</string>
+    <string name="overview_budgets_title">Category Envelope Budgets</string>
+    <string name="overview_budgets_hint">Tap any category to set monthly envelope limit</string>
+    <string name="overview_subscriptions_title">Subscription Bloodhound</string>
+    <string name="overview_annual_burn">Annualized Burn</string>
+    <string name="overview_upcoming_30d">Upcoming 30 Days</string>
+    <string name="overview_price_creep_badge">PRICE CREEP +%1$.0f%%</string>
+    <string name="overview_no_subscriptions">No recurring subscriptions detected yet (needs 2+ billing cycles).</string>
+    <string name="overview_empty_title">Zero-Cloud Personal Finance Vault</string>
+    <string name="overview_empty_body">Create an account, import a Baltic/EU bank statement (CAMT.053, MT940, OFX, CSV), or load the 6-month Baltic household demo to explore every chart &amp; engine.</string>
+    <string name="overview_load_demo">Load 6-Month Baltic Demo</string>
+    <string name="overview_pending_banner">%1$d pending bank push drafts awaiting review</string>
+    <string name="overview_privacy_mask_on">Privacy Mask ON</string>
+    <string name="overview_privacy_mask_off">Hide Amounts</string>
+    <string name="overview_projected_eom">Est. month-end: %1$s</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_title">Double-Entry Ledger</string>
+    <string name="ledger_search_hint">Search merchant, reference, IBAN…</string>
+    <string name="ledger_add_tx">Log Transaction</string>
+    <string name="ledger_empty">No transactions match your filters yet.</string>
+    <string name="ledger_all_accounts">All Accounts</string>
+    <string name="ledger_field_account">Account</string>
+    <string name="ledger_field_dest_account">Destination Account</string>
+    <string name="ledger_field_category">Category</string>
+    <string name="ledger_field_amount">Amount (e.g. 14.95)</string>
+    <string name="ledger_field_dest_amount">Dest. Amount (optional cross-FX)</string>
+    <string name="ledger_field_merchant">Merchant / Counterparty</string>
+    <string name="ledger_field_date">Date (YYYY-MM-DD)</string>
+    <string name="ledger_field_notes">Reference / Notes</string>
+    <string name="ledger_need_account">Create at least one account first.</string>
+    <string name="ledger_invalid_amount">Enter a valid positive amount.</string>
+    <string name="ledger_tx_saved">Transaction recorded</string>
+    <string name="ledger_tx_deleted">Transaction deleted</string>
+
+    <!-- Account & Budget Dialogs -->
+    <string name="account_dialog_title">New Account</string>
+    <string name="account_name_label">Account Name</string>
+    <string name="account_institution_label">Bank / Institution (optional)</string>
+    <string name="account_iban_label">IBAN (optional, for auto-import match)</string>
+    <string name="account_initial_balance_label">Opening Balance (negative for loans/debt)</string>
+    <string name="account_saved">Account added</string>
+    <string name="budget_dialog_title">Monthly Envelope Budget</string>
+    <string name="budget_limit_label">Monthly limit (0 = no limit)</string>
+    <string name="budget_saved">Budget updated</string>
+
+    <!-- Import & Drafts Screen -->
+    <string name="import_title">Import &amp; Bank Drafts</string>
+    <string name="import_drafts_section">On-Device Bank Push Drafts</string>
+    <string name="import_drafts_desc">Strictly opt-in local listener for Swedbank, SEB, Luminor, Citadele, Revolut, Wise &amp; Google Wallet. Rejects OTP/Smart-ID &amp; balance alerts. 0 INTERNET.</string>
+    <string name="import_listener_granted">Android Notification Access: GRANTED</string>
+    <string name="import_listener_denied">Android Notification Access: OFF</string>
+    <string name="import_open_notif_settings">Open Notification Access</string>
+    <string name="import_capture_toggle">Enable In-App Draft Capture</string>
+    <string name="import_test_parser">Test Push Parser</string>
+    <string name="import_no_drafts">Queue is clean — no pending notification drafts.</string>
+    <string name="import_draft_approved">Draft approved into ledger</string>
+    <string name="import_draft_dismissed">Draft dismissed</string>
+    <string name="import_statement_section">Baltic/EU Bank Statement Importer</string>
+    <string name="import_statement_desc">Supports ISO 20022 CAMT.053 XML, SWIFT MT940, OFX/QFX, and Baltic/EU CSV with deterministic SHA-256 deduplication.</string>
+    <string name="import_pick_file">Pick Statement File</string>
+    <string name="import_paste_raw">Paste Raw Statement</string>
+    <string name="import_sample_camt">Try Sample CAMT.053</string>
+    <string name="import_target_account">Target Account</string>
+    <string name="import_auto_match_iban">Auto-Match by IBAN</string>
+    <string name="import_result_msg">%1$s: +%2$d imported, %3$d duplicates skipped (%4$s)</string>
+    <string name="import_nothing_parsed">No valid transactions recognized in input.</string>
+    <string name="import_sepa_section">EPC SEPA QR Payment Decoder</string>
+    <string name="import_sepa_desc">Paste an European Payments Council QR payload (BCD\\n002\\n…) to pre-fill a SEPA expense or bill instantly.</string>
+    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV80HABA0551012345678\nEUR64.50\n\n\nElectricity bill</string>
+    <string name="import_sepa_decode">Decode SEPA QR</string>
+    <string name="import_sepa_sample">Load Sample QR</string>
+    <string name="import_sepa_invalid">Not a valid EPC SEPA QR (BCD 001/002 SCT) payload.</string>
+    <string name="import_sepa_iban_valid">IBAN MOD-97 Valid</string>
+    <string name="import_sepa_iban_invalid">IBAN Checksum Warning</string>
+    <string name="import_sepa_log_expense">1-Tap Log Expense</string>
+    <string name="import_sepa_logged">SEPA QR payment recorded</string>
+    <string name="import_test_dialog_title">Test Local Push Parser</string>
+    <string name="import_test_bank_label">Sample Notification Text (EN or LV)</string>
+    <string name="import_test_rejected">Safely rejected (OTP / balance / unrecognized)</string>
+    <string name="import_test_queued">Draft queued for 1-tap approval</string>
+
+    <!-- Tax & FIRE Screen -->
+    <string name="tax_fire_title">Tax &amp; Monte Carlo FIRE Lab</string>
+    <string name="tax_section_title">Capital Gains Tax Estimator</string>
+    <string name="tax_disclaimer">Educational model only — not certified tax or legal advice. Verify with VID / local tax advisor.</string>
+    <string name="tax_rate_label">Capital Gains Rate (%)</string>
+    <string name="tax_contributions">Cumulative Contributions</string>
+    <string name="tax_withdrawals">Cumulative Withdrawals</string>
+    <string name="tax_headroom">Tax-Free Withdrawal Headroom</string>
+    <string name="tax_net_realized">Net Realized Gain (Lots)</string>
+    <string name="tax_dividends">Dividends</string>
+    <string name="tax_estimated_due">Estimated Tax</string>
+    <string name="tax_deferral_savings">Tax Deferred vs FIFO</string>
+    <string name="tax_add_event">+ Investment Event</string>
+    <string name="tax_events_title">Investment Ledger (%1$d events)</string>
+    <string name="tax_event_dialog_title">Log Investment Event</string>
+    <string name="tax_event_ticker">Ticker (e.g. VWCE, CASH)</string>
+    <string name="tax_event_qty">Shares Quantity (e.g. 10.5)</string>
+    <string name="tax_event_amount">Total Amount</string>
+    <string name="tax_event_fee">Brokerage Fee</string>
+    <string name="tax_event_lv_flag">Inside Latvian Ieguldījumu konts</string>
+    <string name="fire_section_title">10,000-Run Monte Carlo FIRE Lab</string>
+    <string name="fire_subtitle">Seeded SplitMix64 + Box-Muller Gaussian real-return trajectories</string>
+    <string name="fire_success_prob">Success Probability</string>
+    <string name="fire_fi_number">FI Number</string>
+    <string name="fire_coast_fire">Coast-FIRE Now</string>
+    <string name="fire_years_to_fi">Median Years to FI</string>
+    <string name="fire_monthly_contrib">Monthly Contribution</string>
+    <string name="fire_target_spend">Target Annual Spend</string>
+    <string name="fire_return_pct">Expected Return: %1$.1f%%</string>
+    <string name="fire_vol_pct">Volatility: %1$.1f%%</string>
+    <string name="fire_inflation_pct">Inflation: %1$.1f%%</string>
+    <string name="fire_swr_pct">Safe Withdrawal Rate: %1$.1f%%</string>
+    <string name="fire_horizon_yrs">Horizon: %1$d years</string>
+    <string name="fire_save_params">Save FIRE Parameters</string>
+    <string name="fire_params_saved">FIRE parameters saved</string>
+
+    <!-- Vault & Settings Screen -->
+    <string name="vault_title">Vault &amp; Settings</string>
+    <string name="vault_audit_title">Offline Privacy &amp; Security Audit</string>
+    <string name="vault_audit_score">%1$d / 100</string>
+    <string name="vault_privacy_section">Vault Lock &amp; Privacy Shield</string>
+    <string name="vault_privacy_mask_title">Privacy Mask Mode (Blur/Hide Amounts)</string>
+    <string name="vault_privacy_mask_sub">Masks balances across screens, charts, widget &amp; 1080×1350 Story Card</string>
+    <string name="vault_lock_toggle">Biometric + PIN Vault Lock</string>
+    <string name="vault_biometric_toggle">Hardware Biometric Unlock</string>
+    <string name="vault_flag_secure_toggle">FLAG_SECURE Screenshot Shield</string>
+    <string name="vault_set_pin">Set / Change Vault PIN</string>
+    <string name="vault_lock_now">Lock Vault Now</string>
+    <string name="vault_timeout_label">Background Auto-Lock Timeout</string>
+    <string name="vault_pin_dialog_title">Configure 4–8 Digit Vault PIN</string>
+    <string name="vault_pin_label">New PIN (4–8 digits)</string>
+    <string name="vault_pin_confirm_label">Confirm PIN</string>
+    <string name="vault_pin_mismatch">PINs must match and be 4–8 digits</string>
+    <string name="vault_pin_saved">Vault PIN saved (PBKDF2-SHA256)</string>
+    <string name="vault_backup_section">Encrypted Vault &amp; Exports</string>
+    <string name="vault_export_encrypted">Export Encrypted .ledgervault.json</string>
+    <string name="vault_import_encrypted">Import / Restore .ledgervault.json</string>
+    <string name="vault_export_csv">Export Transactions CSV</string>
+    <string name="vault_export_md">Export Financial Report (Markdown)</string>
+    <string name="vault_export_card">Share 1080×1350 Wealth &amp; FIRE Card PNG</string>
+    <string name="vault_passphrase_title">Vault Encryption Passphrase</string>
+    <string name="vault_passphrase_hint">Passphrase (min 8 chars recommended)</string>
+    <string name="vault_strength_weak">Strength: Weak</string>
+    <string name="vault_strength_fair">Strength: Fair</string>
+    <string name="vault_strength_strong">Strength: Strong</string>
+    <string name="vault_decrypt_title">Decrypt .ledgervault.json Backup</string>
+    <string name="vault_restore_success">Vault restored (%1$d accounts, %2$d transactions)</string>
+    <string name="vault_restore_failed">Decryption failed — check passphrase or file format</string>
+    <string name="vault_fx_section">Base Currency &amp; Offline FX Rates</string>
+    <string name="vault_fx_sub">Exact integer EUR-anchored rates used locally (no network API)</string>
+    <string name="vault_fx_reset">Reset Default FX</string>
+    <string name="vault_fx_edit_title">Edit Local FX Rate (%1$s → EUR)</string>
+    <string name="vault_fx_edit_label">1 %1$s in EUR (e.g. 0.9200)</string>
+    <string name="vault_demo_section">6-Month Baltic Household Demo</string>
+    <string name="vault_demo_load">Load 6-Month Demo Dataset</string>
+    <string name="vault_demo_clear">Clear All Local Data</string>
+    <string name="vault_demo_loaded">6-month Baltic household demo loaded</string>
+    <string name="vault_demo_cleared">All local data cleared cleanly</string>
+    <string name="vault_clear_confirm_title">Clear All Financial Data?</string>
+    <string name="vault_clear_confirm_body">Deletes all accounts, transactions, drafts, and investment logs on this device. Export an encrypted vault first if you need a backup.</string>
+    <string name="vault_appearance_section">Appearance, Language &amp; Suite</string>
+    <string name="vault_theme_label">Theme</string>
+    <string name="vault_lang_label">Language</string>
+    <string name="vault_loghub_check">Check Updates via LogHub</string>
+    <string name="vault_loghub_missing">LogHub app is not installed on this device.</string>
+    <string name="vault_version_footer">LedgerLog v1.0.0 · Log Suite App #8 · 0 INTERNET</string>
+
+    <!-- Audit Check Labels -->
+    <string name="audit_zero_internet">Manifest &amp; Runtime: 0 INTERNET</string>
+    <string name="audit_no_cloud_backup">Android Cloud Backup Disabled</string>
+    <string name="audit_exact_integer">Exact Integer Minor-Unit Ledger</string>
+    <string name="audit_vault_lock">Vault Biometric / PIN Lock Active</string>
+    <string name="audit_biometric_pin">Biometric or PIN Configured</string>
+    <string name="audit_flag_secure">FLAG_SECURE Screenshot Shield</string>
+    <string name="audit_recent_export">Encrypted Vault Backup (&lt;30d)</string>
+</resources>

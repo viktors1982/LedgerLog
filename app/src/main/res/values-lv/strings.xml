@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LedgerLog</string>
+    <string name="widget_name">LedgerLog tīrā vērtība</string>
+    <string name="widget_description">Bezsaistes tīrā vērtība, uzkrājuma likme un bankas melnraksti (0 INTERNET)</string>
+    <string name="notification_listener_label">LedgerLog bankas paziņojumu melnraksti (brīvprātīgi, lokāli)</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">Pārskats</string>
+    <string name="nav_ledger">Žurnāls</string>
+    <string name="nav_import">Imports</string>
+    <string name="nav_tax_fire">Nodokļi un FIRE</string>
+    <string name="nav_vault">Seifs</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Saglabāt</string>
+    <string name="action_cancel">Atcelt</string>
+    <string name="action_delete">Dzēst</string>
+    <string name="action_approve">Apstiprināt</string>
+    <string name="action_dismiss">Noraidīt</string>
+    <string name="action_confirm">Apstiprināt</string>
+    <string name="action_clear">Notīrīt</string>
+    <string name="action_import">Importēt</string>
+
+    <!-- Theme & Language Labels -->
+    <string name="theme_oled">OLED melna</string>
+    <string name="theme_dark">Tumša</string>
+    <string name="theme_light">Gaiša</string>
+    <string name="theme_system">Sistēmas</string>
+    <string name="lang_system">Sistēmas</string>
+    <string name="lang_english">English</string>
+    <string name="lang_latvian">Latviešu</string>
+
+    <!-- Account Types -->
+    <string name="acc_type_checking">Norēķinu</string>
+    <string name="acc_type_savings">Krājkonts</string>
+    <string name="acc_type_cash">Skaidra nauda</string>
+    <string name="acc_type_card">Kredītkarte</string>
+    <string name="acc_type_investment">Ieguldījumu</string>
+    <string name="acc_type_loan">Kredīts</string>
+    <string name="acc_type_asset">Aktīvs</string>
+
+    <!-- Transaction Types -->
+    <string name="tx_type_all">Visi</string>
+    <string name="tx_type_expense">Izdevumi</string>
+    <string name="tx_type_income">Ienākumi</string>
+    <string name="tx_type_transfer">Pārskaitījums</string>
+
+    <!-- Budget Status -->
+    <string name="budget_on_track">Pēc plāna</string>
+    <string name="budget_fast_pace">Straujāks temps</string>
+    <string name="budget_overspent">Pārsniegts</string>
+    <string name="budget_no_limit">Bez limita</string>
+
+    <!-- Cadence -->
+    <string name="cadence_monthly">Katru mēnesi</string>
+    <string name="cadence_quarterly">Reizi ceturksnī</string>
+    <string name="cadence_annual">Reizi gadā</string>
+
+    <!-- Tax Models -->
+    <string name="tax_model_fifo">FIFO</string>
+    <string name="tax_model_lifo">LIFO</string>
+    <string name="tax_model_lv_inv">LV Ieguldījumu konts</string>
+
+    <!-- Investment Event Types -->
+    <string name="inv_contribution">Iemaksa</string>
+    <string name="inv_withdrawal">Izmaksa</string>
+    <string name="inv_buy">Pirkšana</string>
+    <string name="inv_sell">Pārdošana</string>
+    <string name="inv_dividend">Dividende</string>
+
+    <!-- Vault Lock Screen -->
+    <string name="lock_title">LedgerLog seifs bloķēts</string>
+    <string name="lock_subtitle">Autentificējieties lokāli, lai piekļūtu finanšu žurnālam</string>
+    <string name="lock_biometric_btn">Atbloķēt ar biometriju</string>
+    <string name="lock_unlock">Atbloķēt seifu</string>
+    <string name="lock_verifying">Pārbauda…</string>
+    <string name="lock_wrong_pin">Nepareizs PIN kods</string>
+    <string name="lock_cooldown">Pārāk daudz mēģinājumu. Mēģiniet pēc %1$ds</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_title">LedgerLog</string>
+    <string name="overview_badge_offline">0 INTERNET · PRECĪZI CENTI</string>
+    <string name="overview_net_worth">Tīrā vērtība</string>
+    <string name="overview_assets">Aktīvi</string>
+    <string name="overview_liabilities">Saistības</string>
+    <string name="overview_savings_rate">Uzkrājuma likme</string>
+    <string name="overview_monthly_cashflow">Mēneša naudas plūsma</string>
+    <string name="overview_income_label">Ienākumi</string>
+    <string name="overview_expense_label">Izdevumi</string>
+    <string name="overview_net_worth_trend">6 mēnešu tīrās vērtības dinamika</string>
+    <string name="overview_cashflow_trend">Mēneša ienākumi pret izdevumiem</string>
+    <string name="overview_accounts_title">Konti</string>
+    <string name="overview_add_account">+ Konts</string>
+    <string name="overview_budgets_title">Kategoriju aplokšņu budžeti</string>
+    <string name="overview_budgets_hint">Spiediet uz kategorijas, lai iestatītu mēneša limitu</string>
+    <string name="overview_subscriptions_title">Abonementu detektors</string>
+    <string name="overview_annual_burn">Gada slodze</string>
+    <string name="overview_upcoming_30d">Tuvākās 30 dienas</string>
+    <string name="overview_price_creep_badge">CENAS LĒCIENS +%1$.0f%%</string>
+    <string name="overview_no_subscriptions">Regulāri abonementi vēl nav atrasti (nepieciešami vismaz 2 cikli).</string>
+    <string name="overview_empty_title">Lokāls personīgo finanšu seifs</string>
+    <string name="overview_empty_body">Izveidojiet kontu, importējiet bankas izrakstu (CAMT.053, MT940, OFX, CSV) vai ielādējiet 6 mēnešu Baltijas mājsaimniecības demo datus.</string>
+    <string name="overview_load_demo">Ielādēt 6 mēn. Baltijas demo</string>
+    <string name="overview_pending_banner">%1$d neapstiprināti bankas paziņojumu melnraksti</string>
+    <string name="overview_privacy_mask_on">Privātuma maska IESL.</string>
+    <string name="overview_privacy_mask_off">Slēpt summas</string>
+    <string name="overview_projected_eom">Prognoze mēneša beigās: %1$s</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_title">Divkāršā ieraksta žurnāls</string>
+    <string name="ledger_search_hint">Meklēt tirgotāju, mērķi, IBAN…</string>
+    <string name="ledger_add_tx">Pievienot darījumu</string>
+    <string name="ledger_empty">Nav darījumu, kas atbilst izvēlētajiem filtriem.</string>
+    <string name="ledger_all_accounts">Visi konti</string>
+    <string name="ledger_field_account">Konts</string>
+    <string name="ledger_field_dest_account">Saņēmēja konts</string>
+    <string name="ledger_field_category">Kategorija</string>
+    <string name="ledger_field_amount">Summa (piem., 14.95)</string>
+    <string name="ledger_field_dest_amount">Saņēmēja summa (ja cita valūta)</string>
+    <string name="ledger_field_merchant">Tirgotājs / Darījuma partneris</string>
+    <string name="ledger_field_date">Datums (GGGG-MM-DD)</string>
+    <string name="ledger_field_notes">Maksājuma mērķis / Piezīmes</string>
+    <string name="ledger_need_account">Vispirms izveidojiet vismaz vienu kontu.</string>
+    <string name="ledger_invalid_amount">Ievadiet derīgu pozitīvu summu.</string>
+    <string name="ledger_tx_saved">Darījums saglabāts</string>
+    <string name="ledger_tx_deleted">Darījums dzēsts</string>
+
+    <!-- Account & Budget Dialogs -->
+    <string name="account_dialog_title">Jauns konts</string>
+    <string name="account_name_label">Konta nosaukums</string>
+    <string name="account_institution_label">Banka / Iestāde (neobligāti)</string>
+    <string name="account_iban_label">IBAN (neobligāti, auto-sasaistei)</string>
+    <string name="account_initial_balance_label">Sākuma atlikums (negatīvs kredītiem)</string>
+    <string name="account_saved">Konts pievienots</string>
+    <string name="budget_dialog_title">Mēneša aploksnes budžets</string>
+    <string name="budget_limit_label">Mēneša limits (0 = bez limita)</string>
+    <string name="budget_saved">Budžets atjaunināts</string>
+
+    <!-- Import & Drafts Screen -->
+    <string name="import_title">Imports un melnraksti</string>
+    <string name="import_drafts_section">Bankas paziņojumu melnraksti ierīcē</string>
+    <string name="import_drafts_desc">Brīvprātīgs lokāls uztvērējs Swedbank, SEB, Luminor, Citadele, Revolut, Wise un Google Wallet paziņojumiem. Ignorē OTP/Smart-ID un atlikumus. 0 INTERNET.</string>
+    <string name="import_listener_granted">Android paziņojumu piekļuve: ATĻAUTA</string>
+    <string name="import_listener_denied">Android paziņojumu piekļuve: IZSLĒGTA</string>
+    <string name="import_open_notif_settings">Atvērt paziņojumu piekļuvi</string>
+    <string name="import_capture_toggle">Ieslēgt melnrakstu uztveršanu</string>
+    <string name="import_test_parser">Testēt parseri</string>
+    <string name="import_no_drafts">Rinda tukša — nav neapstiprinātu melnrakstu.</string>
+    <string name="import_draft_approved">Melnraksts apstiprināts žurnālā</string>
+    <string name="import_draft_dismissed">Melnraksts noraidīts</string>
+    <string name="import_statement_section">Baltijas/ES bankas izrakstu imports</string>
+    <string name="import_statement_desc">Atbalsta ISO 20022 CAMT.053 XML, SWIFT MT940, OFX/QFX un Baltijas/ES CSV ar deterministisku SHA-256 dublikātu filtru.</string>
+    <string name="import_pick_file">Izvēlēties izraksta failu</string>
+    <string name="import_paste_raw">Ielīmēt izrakstu</string>
+    <string name="import_sample_camt">Izmēģināt CAMT.053 paraugu</string>
+    <string name="import_target_account">Mērķa konts</string>
+    <string name="import_auto_match_iban">Automātiski pēc IBAN</string>
+    <string name="import_result_msg">%1$s: +%2$d importēti, %3$d dublikāti izlaisti (%4$s)</string>
+    <string name="import_nothing_parsed">Ievadē netika atpazīts neviens derīgs darījums.</string>
+    <string name="import_sepa_section">EPC SEPA QR maksājumu dekoders</string>
+    <string name="import_sepa_desc">Ielīmējiet EPC SEPA QR tekstu (BCD\\n002\\n…), lai acumirklī aizpildītu rēķinu vai izdevumu.</string>
+    <string name="import_sepa_placeholder">BCD\n002\n1\nSCT\nHABALV22\nElektrum Latvija\nLV80HABA0551012345678\nEUR64.50\n\n\nElektrības rēķins</string>
+    <string name="import_sepa_decode">Dekodēt SEPA QR</string>
+    <string name="import_sepa_sample">Parauga QR</string>
+    <string name="import_sepa_invalid">Nederīgs EPC SEPA QR (BCD 001/002 SCT) teksts.</string>
+    <string name="import_sepa_iban_valid">IBAN MOD-97 derīgs</string>
+    <string name="import_sepa_iban_invalid">IBAN kontrolsummas brīdinājums</string>
+    <string name="import_sepa_log_expense">1 klikšķa izdevums</string>
+    <string name="import_sepa_logged">SEPA QR maksājums pievienots</string>
+    <string name="import_test_dialog_title">Testēt lokālo paziņojumu parseri</string>
+    <string name="import_test_bank_label">Bankas paziņojuma teksts (LV vai EN)</string>
+    <string name="import_test_rejected">Droši ignorēts (OTP / atlikums / neatpazīts)</string>
+    <string name="import_test_queued">Melnraksts pievienots apstiprināšanas rindai</string>
+
+    <!-- Tax & FIRE Screen -->
+    <string name="tax_fire_title">Nodokļi un Monte Karlo FIRE</string>
+    <string name="tax_section_title">Kapitāla pieauguma nodokļa aprēķins</string>
+    <string name="tax_disclaimer">Tikai informatīvs modelis — nav nodokļu vai juridiska konsultācija. Pārbaudiet VID prasības.</string>
+    <string name="tax_rate_label">Nodokļa likme (%)</string>
+    <string name="tax_contributions">Kopējās iemaksas</string>
+    <string name="tax_withdrawals">Kopējās izmaksas</string>
+    <string name="tax_headroom">Neapliekamais izmaksu limits</string>
+    <string name="tax_net_realized">Realizētā peļņa/zaud. (partijas)</string>
+    <string name="tax_dividends">Dividendes</string>
+    <string name="tax_estimated_due">Prognozētais nodoklis</string>
+    <string name="tax_deferral_savings">Atliktais nodoklis pret FIFO</string>
+    <string name="tax_add_event">+ Ieguldījumu notikums</string>
+    <string name="tax_events_title">Ieguldījumu žurnāls (%1$d ieraksti)</string>
+    <string name="tax_event_dialog_title">Jauns ieguldījumu notikums</string>
+    <string name="tax_event_ticker">Simbols (piem., VWCE, CASH)</string>
+    <string name="tax_event_qty">Daļu skaits (piem., 10.5)</string>
+    <string name="tax_event_amount">Kopējā summa</string>
+    <string name="tax_event_fee">Komisija</string>
+    <string name="tax_event_lv_flag">Latvijas Ieguldījumu kontā</string>
+    <string name="fire_section_title">10 000 ciklu Monte Karlo FIRE laboratorija</string>
+    <string name="fire_subtitle">Deterministiskas SplitMix64 + Box-Muller reālā ienesīguma trajektorijas</string>
+    <string name="fire_success_prob">Veiksmes varbūtība</string>
+    <string name="fire_fi_number">FI mērķis</string>
+    <string name="fire_coast_fire">Coast-FIRE šodien</string>
+    <string name="fire_years_to_fi">Mediāna līdz FI</string>
+    <string name="fire_monthly_contrib">Ikmēneša iemaksa</string>
+    <string name="fire_target_spend">Gada tēriņu mērķis</string>
+    <string name="fire_return_pct">Gada ienesīgums: %1$.1f%%</string>
+    <string name="fire_vol_pct">Svārstīgums: %1$.1f%%</string>
+    <string name="fire_inflation_pct">Inflācija: %1$.1f%%</string>
+    <string name="fire_swr_pct">Drošā izņemšanas likme: %1$.1f%%</string>
+    <string name="fire_horizon_yrs">Horizonts: %1$d gadi</string>
+    <string name="fire_save_params">Saglabāt FIRE parametrus</string>
+    <string name="fire_params_saved">FIRE parametri saglabāti</string>
+
+    <!-- Vault & Settings Screen -->
+    <string name="vault_title">Seifs un iestatījumi</string>
+    <string name="vault_audit_title">Bezsaistes privātuma un drošības audits</string>
+    <string name="vault_audit_score">%1$d / 100</string>
+    <string name="vault_privacy_section">Seifa slēdzene un privātuma vairogs</string>
+    <string name="vault_privacy_mask_title">Privātuma maskas režīms (Slēpt summas)</string>
+    <string name="vault_privacy_mask_sub">Aizsedz summas ekrānos, grafikos, logrīkā un 1080×1350 kartē</string>
+    <string name="vault_lock_toggle">Biometrijas + PIN seifa slēdzene</string>
+    <string name="vault_biometric_toggle">Aparatūras biometrijas atbloķēšana</string>
+    <string name="vault_flag_secure_toggle">FLAG_SECURE ekrānuzņēmumu aizsardzība</string>
+    <string name="vault_set_pin">Iestatīt / mainīt seifa PIN</string>
+    <string name="vault_lock_now">Bloķēt seifu tūlīt</string>
+    <string name="vault_timeout_label">Automātiskā bloķēšana fonā</string>
+    <string name="vault_pin_dialog_title">Iestatīt 4–8 ciparu seifa PIN</string>
+    <string name="vault_pin_label">Jaunais PIN (4–8 cipari)</string>
+    <string name="vault_pin_confirm_label">Apstiprināt PIN</string>
+    <string name="vault_pin_mismatch">PIN kodiem jāsakrīt un jābūt 4–8 cipariem</string>
+    <string name="vault_pin_saved">Seifa PIN saglabāts (PBKDF2-SHA256)</string>
+    <string name="vault_backup_section">Šifrēts seifs un eksports</string>
+    <string name="vault_export_encrypted">Eksportēt šifrētu .ledgervault.json</string>
+    <string name="vault_import_encrypted">Importēt / atjaunot .ledgervault.json</string>
+    <string name="vault_export_csv">Eksportēt darījumu CSV</string>
+    <string name="vault_export_md">Eksportēt finanšu pārskatu (Markdown)</string>
+    <string name="vault_export_card">Kopīgot 1080×1350 tīrās vērtības un FIRE karti</string>
+    <string name="vault_passphrase_title">Seifa šifrēšanas parole</string>
+    <string name="vault_passphrase_hint">Parole (ieteicams vismaz 8 rakstzīmes)</string>
+    <string name="vault_strength_weak">Drošība: Vāja</string>
+    <string name="vault_strength_fair">Drošība: Vidēja</string>
+    <string name="vault_strength_strong">Drošība: Spēcīga</string>
+    <string name="vault_decrypt_title">Atšifrēt .ledgervault.json rezerves kopiju</string>
+    <string name="vault_restore_success">Seifs atjaunots (%1$d konti, %2$d darījumi)</string>
+    <string name="vault_restore_failed">Atšifrēšana neizdevās — pārbaudiet paroli vai failu</string>
+    <string name="vault_fx_section">Bāzes valūta un lokālie FX kursi</string>
+    <string name="vault_fx_sub">Precīzi veselo skaitļu kursi bezsaistē (bez tīkla API)</string>
+    <string name="vault_fx_reset">Atiestatīt FX kursus</string>
+    <string name="vault_fx_edit_title">Rediģēt lokālo FX kursu (%1$s → EUR)</string>
+    <string name="vault_fx_edit_label">1 %1$s eiro (piem., 0.9200)</string>
+    <string name="vault_demo_section">6 mēnešu Baltijas mājsaimniecības demo</string>
+    <string name="vault_demo_load">Ielādēt 6 mēnešu demo datus</string>
+    <string name="vault_demo_clear">Notīrīt visus lokālos datus</string>
+    <string name="vault_demo_loaded">6 mēnešu Baltijas demo dati ielādēti</string>
+    <string name="vault_demo_cleared">Visi lokālie dati notīrīti</string>
+    <string name="vault_clear_confirm_title">Notīrīt visus finanšu datus?</string>
+    <string name="vault_clear_confirm_body">Tiks dzēsti visi konti, darījumi, melnraksti un ieguldījumu ieraksti šajā ierīcē. Pirms dzēšanas eksportējiet šifrētu seifu.</string>
+    <string name="vault_appearance_section">Izskats, valoda un Log Suite</string>
+    <string name="vault_theme_label">Tēma</string>
+    <string name="vault_lang_label">Valoda</string>
+    <string name="vault_loghub_check">Pārbaudīt atjauninājumus caur LogHub</string>
+    <string name="vault_loghub_missing">Lietotne LogHub nav instalēta šajā ierīcē.</string>
+    <string name="vault_version_footer">LedgerLog v1.0.0 · Log Suite lietotne #8 · 0 INTERNET</string>
+
+    <!-- Audit Check Labels -->
+    <string name="audit_zero_internet">Manifests un izpilde: 0 INTERNET</string>
+    <string name="audit_no_cloud_backup">Android mākoņa dublēšana izslēgta</string>
+    <string name="audit_exact_integer">Precīzs veselo centu žurnāls</string>
+    <string name="audit_vault_lock">Biometrijas / PIN seifa slēdzene aktīva</string>
+    <string name="audit_biometric_pin">Biometrija vai PIN iestatīts</string>
+    <string name="audit_flag_secure">FLAG_SECURE ekrānuzņēmumu aizsardzība</string>
+    <string name="audit_recent_export">Šifrēta seifa kopija (&lt;30d)</string>
+</resources>

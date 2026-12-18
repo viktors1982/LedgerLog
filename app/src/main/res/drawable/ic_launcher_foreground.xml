@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer OLED precision vault ring track -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#2C1119"
+        android:strokeWidth="6.0"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z" />
+    <!-- Signature Vault Rose #F43F5E primary wealth arc -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#F43F5E"
+        android:strokeWidth="6.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,24 A30,30 0 1,1 27.6,68.2" />
+    <!-- Emerald cashflow growth accent arc -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeWidth="4.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,34 A20,20 0 0,1 74,54" />
+    <!-- Precision geometric 'L' ledger + rising wealth trend stroke -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FDA4AF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40,40 V66 H66" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#F43F5E"
+        android:strokeWidth="4.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46,58 L54,50 L60,54 L69,43" />
+</vector>
